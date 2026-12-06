@@ -18,3 +18,13 @@ Run the scanner against any directory to generate a Markdown report:
 
 ```bash
 python scanner/scan.py <target_directory>
+## Benchmark Results
+
+The following table presents the performance and size overhead measured on the local machine using OpenSSL 4.1.0.
+
+| Algorithm | KeyGen (ms) | Encap/Sign (ms) | Public Key (B) | Private Key (B) | Ciphertext/Signature (B) |
+|-----------|-------------|-----------------|----------------|-----------------|--------------------------|
+| ML-KEM-768 | 57.46 | 47.31 | 1714 | 3494 | 1088 |
+| ML-KEM-1024 | 43.80 | 48.13 | 2242 | 4550 | 1568 |
+| ML-DSA-65 | 41.01 | 46.30 | 2770 | 5692 | 3309 |
+| ML-DSA-87 | 44.50 | 44.88 | 3652 | 6880 | 4627 |

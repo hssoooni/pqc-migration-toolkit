@@ -92,7 +92,7 @@ def bench_mldsa(level):
 
 def write_report(results):
     """Writes results to a Markdown report."""
-    report_path = Path("../reports/benchmark_report.md")
+    report_path = Path("/reports/benchmark_report.md")
     report_path.parent.mkdir(parents=True, exist_ok=True)
     
     with open(report_path, "w") as f:
@@ -115,6 +115,6 @@ def main():
     results.append(bench_mldsa(87))
     
     write_report(results)
-
+    print(results)
 if __name__ == "__main__":
     main()
