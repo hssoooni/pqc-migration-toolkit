@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """
-TLS Hybrid Key Exchange Checker using OpenSSL
-Checks if a target domain supports Post-Quantum Hybrid Key Exchange.
+TLS Hybrid Key Exchange Checker (Strict Verification)
+Checks if a target domain supports Post-Quantum Hybrid Key Exchange (e.g., X25519MLKEM768)
+by parsing the negotiated group from OpenSSL output.
 """
 import subprocess
 import sys
@@ -9,12 +10,7 @@ import json
 import re
 from pathlib import Path
 
-# Common names for hybrid PQC groups across different providers
-PQC_GROUPS = [
-    "X25519MLKEM768",
-    "X25519Kyber768Draft00",
-    "SecP256r1MLKEM768"
-]
+PQC_GROUPS = ["X25519MLKEM768", "X25519Kyber768Draft00", "SecP256r1MLKEM768"]
 
 def check_pqc_tls(hostname, port=443):
     print(f"[*] Testing PQC support for {hostname}:{port} using OpenSSL...")
@@ -22,7 +18,6 @@ def check_pqc_tls(hostname, port=443):
     supported_group = None
     output = ""
     
-    # Try each known PQC group name
     for group in PQC_GROUPS:
         cmd = [
             "openssl", "s_client", "-connect", f"{hostname}:{port}",
@@ -34,27 +29,30 @@ def check_pqc_tls(hostname, port=443):
             result = subprocess.run(cmd, input="Q\n", text=True, capture_output=True, timeout=10)
             current_output = result.stdout + result.stderr
             
+            # CRITICAL FIX: Verify the negotiated group matches the requested one
             if "CONNECTION ESTABLISHED" in current_output:
-                supported_group = group
-                output = current_output
-                break
+                # Look for the negotiated group in the output
+                group_match = re.search(r"Negotiated TLS1\.3 group:\s*(\S+)", current_output)
+                if group_match and group_match.group(1) == group:
+                    supported_group = group
+                    output = current_output
+                    break
         except subprocess.TimeoutExpired:
             continue
             
     if supported_group:
-        print(f"[+] {hostname} supports PQC group: {supported_group}!")
+        print(f"[+] {hostname} supports PQC group: {supported_group} (Verified by negotiation)!")
         status = "SUPPORTED"
     else:
         print(f"[-] {hostname} does NOT support known PQC groups.")
         status = "NOT SUPPORTED"
-        # If not supported, run a generic check to get TLS version
+        # Get generic TLS info even if PQC fails
         try:
             result = subprocess.run(["openssl", "s_client", "-connect", f"{hostname}:{port}", "-brief", "-tls1_3"], input="Q\n", text=True, capture_output=True)
             output = result.stdout + result.stderr
         except:
             pass
 
-    # Extract protocol version and cipher
     version_match = re.search(r"Protocol version: (\S+)", output)
     cipher_match = re.search(r"Ciphersuite: (\S+)", output)
     

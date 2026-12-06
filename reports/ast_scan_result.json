@@ -1,0 +1,30 @@
+[
+    {
+        "file": "samples/sample_app.py",
+        "line": 5,
+        "algorithm": "RSA",
+        "usage_type": "Encryption/KeyGen",
+        "recommendation": "Replace with ML-KEM-768"
+    },
+    {
+        "file": "samples/sample_app.py",
+        "line": 6,
+        "algorithm": "ECC",
+        "usage_type": "Encryption",
+        "recommendation": "Replace with ML-KEM-768"
+    },
+    {
+        "file": "samples/sample_app.py",
+        "line": 6,
+        "algorithm": "ECC",
+        "usage_type": "Encryption",
+        "recommendation": "Replace with ML-KEM-768"
+    },
+    {
+        "file": "samples/sample_app.py",
+        "line": 10,
+        "algorithm": "SHA-1",
+        "usage_type": "Hashing",
+        "recommendation": "Replace with SHA-256 or SHA-3"
+    }
+]
