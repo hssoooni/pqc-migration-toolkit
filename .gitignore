@@ -1,0 +1,6 @@
+# Ignore generated keys and cryptographic outputs
+bench_output/
+*.pem
+*.bin
+__pycache__/
+*.pyc
