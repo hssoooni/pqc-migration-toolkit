@@ -80,7 +80,7 @@ elif option == "PQC Benchmark":
     st.header("PQC Performance Benchmark")
     st.write("Measure the performance and size overhead of NIST PQC algorithms.")
     
-        if st.button("Run Benchmark"):
+if st.button("Run Benchmark"):
         with st.spinner("Running benchmarks..."):
             try:
                 # Import directly from the local file
