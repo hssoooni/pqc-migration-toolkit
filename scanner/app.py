@@ -90,7 +90,23 @@ elif option == "PQC Benchmark":
                 
                 # Parse the output (simple approach)
                 st.success("Benchmark completed!")
-                st.text(result.stdout)  # Display raw output for now
+                # Parse the output to extract the dictionary lines
+                lines = result.stdout.strip().split('\n')
+                table_data = []
+                for line in lines:
+                    if line.startswith("{") and "Algorithm" in line:
+                        # Convert string representation to dict safely
+                        import ast as python_ast
+                        try:
+                            data = python_ast.literal_eval(line)
+                            table_data.append(data)
+                        except:
+                            pass
+                
+                if table_data:
+                    st.dataframe(table_data)
+                else:
+                    st.text(result.stdout)
                 
             except Exception as e:
                 st.error(f"Error running benchmark: {e}")
