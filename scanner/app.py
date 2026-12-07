@@ -80,33 +80,21 @@ elif option == "PQC Benchmark":
     st.header("PQC Performance Benchmark")
     st.write("Measure the performance and size overhead of NIST PQC algorithms.")
     
-    if st.button("Run Benchmark"):
-        with st.spinner("Running benchmarks (this may take a few seconds)..."):
+        if st.button("Run Benchmark"):
+        with st.spinner("Running benchmarks..."):
             try:
-                result = subprocess.run(
-                    ["python", "scanner/pqc_direct.py"],
-                    capture_output=True, text=True
-                )
+                # Import directly from the local file
+                import sys
+                import os
+                sys.path.insert(0, os.path.abspath('scanner'))
+                from pqc_direct import bench_mlkem_direct, bench_mldsa_direct
                 
-                # Parse the output (simple approach)
-                st.success("Benchmark completed!")
-                # Parse the output to extract the dictionary lines
-                lines = result.stdout.strip().split('\n')
-                table_data = []
-                for line in lines:
-                    if line.startswith("{") and "Algorithm" in line:
-                        # Convert string representation to dict safely
-                        import ast as python_ast
-                        try:
-                            data = python_ast.literal_eval(line)
-                            table_data.append(data)
-                        except:
-                            pass
+                results = []
+                results.append(bench_mlkem_direct())
+                results.append(bench_mldsa_direct())
                 
-                if table_data:
-                    st.dataframe(table_data)
-                else:
-                    st.text(result.stdout)
+                st.success("Benchmark completed successfully!")
+                st.dataframe(results)
                 
             except Exception as e:
                 st.error(f"Error running benchmark: {e}")
