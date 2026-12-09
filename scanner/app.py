@@ -124,7 +124,18 @@ elif option == "Full Assessment":
                         risk_data = json.load(f)
                     
                     st.success(f"Assessment completed! Loaded {len(risk_data)} assets.")
-                    st.dataframe(risk_data)
+                    
+                    # Separate code and network assets
+                    code_assets = [a for a in risk_data if a.get("type") == "Code"]
+                    network_assets = [a for a in risk_data if a.get("type") == "Network"]
+                    
+                    if code_assets:
+                        st.subheader("Code Assets")
+                        st.dataframe(code_assets)
+                        
+                    if network_assets:
+                        st.subheader("Network Assets")
+                        st.dataframe(network_assets)
                     
                     st.subheader("Risk Summary")
                     risk_counts = {"CRITICAL": 0, "HIGH": 0, "MEDIUM": 0, "LOW": 0}
