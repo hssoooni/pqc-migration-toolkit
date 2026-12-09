@@ -125,7 +125,7 @@ elif option == "Asset Inventory & Risk":
     st.header("Cryptographic Asset Inventory & Risk Assessment")
     st.write("Review all detected cryptographic assets and their risk levels.")
     
-    if st.button("Load Inventory & Risk"):
+        if st.button("Load Inventory & Risk"):
         with st.spinner("Loading assets..."):
             try:
                 # Run inventory and risk scripts
@@ -142,23 +142,14 @@ elif option == "Asset Inventory & Risk":
                     
                     # Show a colorful summary
                     st.subheader("Risk Summary")
-                    
-                    # Count risks
                     risk_counts = {"CRITICAL": 0, "HIGH": 0, "MEDIUM": 0, "LOW": 0}
                     for asset in risk_data:
                         level = asset.get("risk_level", "UNKNOWN").upper()
                         if level in risk_counts:
                             risk_counts[level] += 1
                     
-                    # Create a Plotly bar chart
                     import plotly.graph_objects as go
-                    
-                    colors = {
-                        "CRITICAL": "#d62728",  # Red
-                        "HIGH": "#ff7f0e",      # Orange
-                        "MEDIUM": "#f1c40f",    # Yellow
-                        "LOW": "#2ca02c"        # Green
-                    }
+                    colors = {"CRITICAL": "#d62728", "HIGH": "#ff7f0e", "MEDIUM": "#f1c40f", "LOW": "#2ca02c"}
                     
                     fig = go.Figure(data=[
                         go.Bar(
@@ -167,7 +158,6 @@ elif option == "Asset Inventory & Risk":
                             marker_color=[colors[k] for k in risk_counts.keys()]
                         )
                     ])
-                    
                     fig.update_layout(
                         title="Distribution of Cryptographic Risks",
                         xaxis_title="Risk Level",
@@ -176,5 +166,9 @@ elif option == "Asset Inventory & Risk":
                         paper_bgcolor="rgba(0,0,0,0)",
                         font=dict(color="white")
                     )
+                    st.plotly_chart(fig, use_container_width=True)
+                else:
+                    st.error("Risk assessment file not found.")
                     
-                    st.plotly_chart(fig, use_container_width=True)               
+            except Exception as e:
+                st.error(f"Error loading inventory: {e}")
