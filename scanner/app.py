@@ -2,6 +2,7 @@ import streamlit as st
 import subprocess
 import json
 import os
+import sys
 
 st.set_page_config(page_title="PQC Migration Toolkit", page_icon="🛡️", layout="wide")
 
