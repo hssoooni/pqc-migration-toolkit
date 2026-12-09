@@ -11,7 +11,7 @@ st.title("🛡️ Post-Quantum Cryptography Migration Toolkit")
 st.markdown("Assess cryptographic assets, scan for classical algorithms, and test PQC readiness.")
 
 st.sidebar.header("Navigation")
-option = st.sidebar.radio("Choose a tool:", ["TLS PQC Checker", "AST Code Scanner", "PQC Benchmark", "Asset Inventory & Risk"])
+option = st.sidebar.radio("Choose a tool:", ["TLS PQC Checker", "AST Code Scanner", "PQC Benchmark", "Full Assessment"])
 
 # --- Tool 1: TLS PQC Checker ---
 if option == "TLS PQC Checker":
@@ -23,7 +23,7 @@ if option == "TLS PQC Checker":
     if st.button("Check PQC Support"):
         with st.spinner("Connecting to target..."):
             try:
-                result = subprocess.run([sys.executable, "scanner/tls_checker.py", domain], capture_output=True, text=True, timeout=15)
+                subprocess.run([sys.executable, "scanner/tls_checker.py", domain], capture_output=True, text=True, timeout=15)
                 json_path = "reports/tls_scan_result.json"
                 if os.path.exists(json_path):
                     with open(json_path, "r") as f:
@@ -53,7 +53,7 @@ elif option == "AST Code Scanner":
     if st.button("Run AST Scan"):
         with st.spinner("Scanning directory..."):
             try:
-                result = subprocess.run([sys.executable, "scanner/scan_ast.py", target_dir], capture_output=True, text=True)
+                subprocess.run([sys.executable, "scanner/scan_ast.py", target_dir], capture_output=True, text=True)
                 json_path = "reports/ast_scan_result.json"
                 if os.path.exists(json_path):
                     st.success("Scan completed!")
@@ -74,7 +74,7 @@ elif option == "PQC Benchmark":
     if st.button("Run Benchmark"):
         with st.spinner("Running 100 iterations..."):
             try:
-                result = subprocess.run([sys.executable, "scanner/bench_framework.py"], capture_output=True, text=True)
+                subprocess.run([sys.executable, "scanner/bench_framework.py"], capture_output=True, text=True)
                 json_path = "reports/bench_framework_result.json"
                 if os.path.exists(json_path):
                     with open(json_path, "r") as f:
@@ -98,27 +98,32 @@ elif option == "PQC Benchmark":
             except Exception as e:
                 st.error(f"Error running benchmark: {e}")
 
-# --- Tool 4: Asset Inventory & Risk Assessment ---
-elif option == "Asset Inventory & Risk":
-    st.header("Cryptographic Asset Inventory & Risk Assessment")
-    st.write("Review all detected cryptographic assets and their risk levels.")
+# --- Tool 4: Full Assessment ---
+elif option == "Full Assessment":
+    st.header("Full Cryptographic Assessment")
+    st.write("Run all scans (Code AST, TLS, Inventory, Risk) in one go to ensure fresh data.")
     
-    if st.button("Load Inventory & Risk"):
-        with st.spinner("Loading assets..."):
+    target_dir = st.text_input("Enter directory path:", "samples/")
+    domain = st.text_input("Enter domain to test:", "google.com")
+    
+    if st.button("Run Full Assessment"):
+        with st.spinner("Running full assessment (AST -> TLS -> Inventory -> Risk)..."):
             try:
-                subprocess.run([sys.executable, "scanner/asset_inventory.py"], capture_output=True)
-                subprocess.run([sys.executable, "scanner/risk_assessment.py"], capture_output=True)
+                # Step 1: Run AST
+                subprocess.run([sys.executable, "scanner/scan_ast.py", target_dir], capture_output=True, text=True)
+                # Step 2: Run TLS
+                subprocess.run([sys.executable, "scanner/tls_checker.py", domain], capture_output=True, text=True)
+                # Step 3: Build Inventory
+                subprocess.run([sys.executable, "scanner/asset_inventory.py"], capture_output=True, text=True)
+                # Step 4: Risk Assessment
+                subprocess.run([sys.executable, "scanner/risk_assessment.py"], capture_output=True, text=True)
                 
                 risk_path = "reports/risk_assessment.json"
                 if os.path.exists(risk_path):
-                    file_age = time.time() - os.path.getmtime(risk_path)
-                    if file_age > 300:
-                        st.warning("⚠️ The risk assessment data is older than 5 minutes. Please run fresh scans first.")
-                    
                     with open(risk_path, "r") as f:
                         risk_data = json.load(f)
                     
-                    st.success(f"Loaded {len(risk_data)} assets.")
+                    st.success(f"Assessment completed! Loaded {len(risk_data)} assets.")
                     st.dataframe(risk_data)
                     
                     st.subheader("Risk Summary")
@@ -139,4 +144,4 @@ elif option == "Asset Inventory & Risk":
                 else:
                     st.error("Risk assessment file not found.")
             except Exception as e:
-                st.error(f"Error loading inventory: {e}")
+                st.error(f"Error running full assessment: {e}")
