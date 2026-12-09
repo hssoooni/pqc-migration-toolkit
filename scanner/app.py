@@ -125,7 +125,7 @@ elif option == "Asset Inventory & Risk":
     st.header("Cryptographic Asset Inventory & Risk Assessment")
     st.write("Review all detected cryptographic assets and their risk levels.")
     
-        if st.button("Load Inventory & Risk"):
+    if st.button("Load Inventory & Risk"):
         with st.spinner("Loading assets..."):
             try:
                 # Run inventory and risk scripts
