@@ -4,20 +4,20 @@
         "file": "samples/sample_app.py",
         "line": 6,
         "algorithm": "RSA",
-        "usage": "Encryption/KeyGen",
-        "recommendation": "Replace with ML-KEM-768",
-        "risk_level": "HIGH",
-        "risk_reason": "Vulnerable to Harvest Now, Decrypt Later attacks."
+        "usage": "AMBIGUOUS_USAGE",
+        "recommendation": "Manual Review: Key generation detected. Determine if used for Encryption (ML-KEM) or Signing (ML-DSA).",
+        "risk_level": "MEDIUM",
+        "risk_reason": "Ambiguous usage. Manual review required."
     },
     {
         "type": "Code",
         "file": "samples/sample_app.py",
         "line": 9,
         "algorithm": "RSA",
-        "usage": "Encryption/KeyGen",
-        "recommendation": "Replace with ML-KEM-768",
-        "risk_level": "HIGH",
-        "risk_reason": "Vulnerable to Harvest Now, Decrypt Later attacks."
+        "usage": "AMBIGUOUS_USAGE",
+        "recommendation": "Manual Review: Key generation detected. Determine if used for Encryption (ML-KEM) or Signing (ML-DSA).",
+        "risk_level": "MEDIUM",
+        "risk_reason": "Ambiguous usage. Manual review required."
     },
     {
         "type": "Code",
@@ -34,10 +34,10 @@
         "file": "samples/sample_app.py",
         "line": 13,
         "algorithm": "ECC",
-        "usage": "Key Exchange/Encryption",
-        "recommendation": "Replace with ML-KEM-768",
-        "risk_level": "HIGH",
-        "risk_reason": "Vulnerable to Harvest Now, Decrypt Later attacks."
+        "usage": "AMBIGUOUS_USAGE",
+        "recommendation": "Manual Review: Key generation detected. Determine if used for Key Exchange (ML-KEM) or Signing (ML-DSA).",
+        "risk_level": "MEDIUM",
+        "risk_reason": "Ambiguous usage. Manual review required."
     },
     {
         "type": "Code",
@@ -46,7 +46,16 @@
         "algorithm": "SHA-1",
         "usage": "Hashing",
         "recommendation": "Replace with SHA-256 or Argon2id (if passwords)",
-        "risk_level": "CRITICAL",
-        "risk_reason": "SHA-1 is cryptographically broken."
+        "risk_level": "HIGH",
+        "risk_reason": "SHA-1 is classically broken. Replace immediately."
+    },
+    {
+        "type": "Network",
+        "hostname": "google.com",
+        "pqc_supported": true,
+        "pqc_group": "X25519MLKEM768",
+        "tls_version": "TLSv1.3",
+        "risk_level": "LOW",
+        "risk_reason": "Server supports PQC Hybrid Key Exchange."
     }
 ]

@@ -5,16 +5,16 @@
             "file": "samples/sample_app.py",
             "line": 6,
             "algorithm": "RSA",
-            "usage": "Encryption/KeyGen",
-            "recommendation": "Replace with ML-KEM-768"
+            "usage": "AMBIGUOUS_USAGE",
+            "recommendation": "Manual Review: Key generation detected. Determine if used for Encryption (ML-KEM) or Signing (ML-DSA)."
         },
         {
             "type": "Code",
             "file": "samples/sample_app.py",
             "line": 9,
             "algorithm": "RSA",
-            "usage": "Encryption/KeyGen",
-            "recommendation": "Replace with ML-KEM-768"
+            "usage": "AMBIGUOUS_USAGE",
+            "recommendation": "Manual Review: Key generation detected. Determine if used for Encryption (ML-KEM) or Signing (ML-DSA)."
         },
         {
             "type": "Code",
@@ -29,8 +29,8 @@
             "file": "samples/sample_app.py",
             "line": 13,
             "algorithm": "ECC",
-            "usage": "Key Exchange/Encryption",
-            "recommendation": "Replace with ML-KEM-768"
+            "usage": "AMBIGUOUS_USAGE",
+            "recommendation": "Manual Review: Key generation detected. Determine if used for Key Exchange (ML-KEM) or Signing (ML-DSA)."
         },
         {
             "type": "Code",
@@ -44,10 +44,10 @@
     "network_assets": [
         {
             "type": "Network",
-            "hostname": "thisdomaindoesnotexist12345.com",
-            "pqc_supported": false,
-            "pqc_group": null,
-            "tls_version": null
+            "hostname": "google.com",
+            "pqc_supported": true,
+            "pqc_group": "X25519MLKEM768",
+            "tls_version": "TLSv1.3"
         }
     ]
 }

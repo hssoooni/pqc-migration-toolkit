@@ -5,7 +5,7 @@ class CryptoVisitor(ast.NodeVisitor):
         self.findings = []
         self.current_file = ""
         self.aliases = {}
-        # Track variable origins: var_name -> original_function
+        # Track variable origins: var_name -> (algorithm_family, function_name)
         self.var_origins = {}
 
     def visit_Import(self, node):
@@ -21,18 +21,24 @@ class CryptoVisitor(ast.NodeVisitor):
         self.generic_visit(node)
 
     def visit_Assign(self, node):
-        # Track what function created this variable
         if isinstance(node.value, ast.Call):
             func_name = self._get_func_name(node.value.func)
             if func_name:
-                # Resolve alias for the function
                 root_name = func_name.split('.')[0]
                 if root_name in self.aliases:
                     func_name = func_name.replace(root_name, self.aliases[root_name], 1)
                 
-                for target in node.targets:
-                    if isinstance(target, ast.Name):
-                        self.var_origins[target.id] = func_name
+                lower_name = func_name.lower()
+                algo_family = None
+                if "rsa" in lower_name:
+                    algo_family = "RSA"
+                elif "ec" in lower_name or "elliptic" in lower_name:
+                    algo_family = "ECC"
+                
+                if algo_family:
+                    for target in node.targets:
+                        if isinstance(target, ast.Name):
+                            self.var_origins[target.id] = (algo_family, func_name)
         self.generic_visit(node)
 
     def visit_Call(self, node):
@@ -41,11 +47,16 @@ class CryptoVisitor(ast.NodeVisitor):
             self.generic_visit(node)
             return
 
-        # Resolve variable origins: if calling key.sign(), check what key is
+        # Resolve variable origins
         parts = func_name.split('.')
-        if parts[0] in self.var_origins:
-            original_func = self.var_origins[parts[0]]
+        base_var = parts[0]
+        original_func = None
+        
+        if base_var in self.var_origins:
+            algo_family, original_func = self.var_origins[base_var]
             func_name = f"{original_func}.{'.'.join(parts[1:])}"
+        else:
+            algo_family = None
 
         # Resolve alias
         root_name = func_name.split('.')[0]
@@ -55,21 +66,22 @@ class CryptoVisitor(ast.NodeVisitor):
         lower_name = func_name.lower()
         
         # Context-Aware Detection
-        if "rsa" in lower_name:
+        if "rsa" in lower_name or (algo_family == "RSA"):
             if "sign" in lower_name or "verify" in lower_name:
                 self._add_finding(node, "RSA", "Digital Signature", "Replace with ML-DSA-65")
-            elif "encrypt" in lower_name or "decrypt" in lower_name or "generate" in lower_name:
-                self._add_finding(node, "RSA", "Encryption/KeyGen", "Replace with ML-KEM-768")
-            else:
-                self._add_finding(node, "RSA", "Unknown Context", "Review manually.")
+            elif "encrypt" in lower_name or "decrypt" in lower_name:
+                self._add_finding(node, "RSA", "Encryption", "Replace with ML-KEM-768")
+            elif "generate" in lower_name:
+                # If we are just generating, we don't know the purpose yet
+                self._add_finding(node, "RSA", "AMBIGUOUS_USAGE", "Manual Review: Key generation detected. Determine if used for Encryption (ML-KEM) or Signing (ML-DSA).")
 
-        elif "ec" in lower_name or "elliptic" in lower_name:
+        elif "ec" in lower_name or "elliptic" in lower_name or (algo_family == "ECC"):
             if "sign" in lower_name or "verify" in lower_name:
                 self._add_finding(node, "ECC", "Digital Signature", "Replace with ML-DSA-65")
-            elif "exchange" in lower_name or "generate" in lower_name:
-                self._add_finding(node, "ECC", "Key Exchange/Encryption", "Replace with ML-KEM-768")
-            else:
-                self._add_finding(node, "ECC", "Unknown Context", "Review manually.")
+            elif "exchange" in lower_name or "derive" in lower_name:
+                self._add_finding(node, "ECC", "Key Exchange", "Replace with ML-KEM-768")
+            elif "generate" in lower_name:
+                self._add_finding(node, "ECC", "AMBIGUOUS_USAGE", "Manual Review: Key generation detected. Determine if used for Key Exchange (ML-KEM) or Signing (ML-DSA).")
 
         elif "sha1" in lower_name or "sha-1" in lower_name:
             self._add_finding(node, "SHA-1", "Hashing", "Replace with SHA-256 or Argon2id (if passwords)")
@@ -89,7 +101,7 @@ class CryptoVisitor(ast.NodeVisitor):
     def _add_finding(self, node, algo, usage_type, recommendation):
         # Avoid duplicate findings on the same line for the same algorithm
         for f in self.findings:
-            if f['line'] == node.lineno and f['algorithm'] == algo:
+            if f['line'] == node.lineno and f['algorithm'] == algo and f['usage_type'] == usage_type:
                 return
                 
         self.findings.append({

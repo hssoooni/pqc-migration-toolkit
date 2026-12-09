@@ -3,15 +3,15 @@
         "file": "samples/sample_app.py",
         "line": 6,
         "algorithm": "RSA",
-        "usage_type": "Encryption/KeyGen",
-        "recommendation": "Replace with ML-KEM-768"
+        "usage_type": "AMBIGUOUS_USAGE",
+        "recommendation": "Manual Review: Key generation detected. Determine if used for Encryption (ML-KEM) or Signing (ML-DSA)."
     },
     {
         "file": "samples/sample_app.py",
         "line": 9,
         "algorithm": "RSA",
-        "usage_type": "Encryption/KeyGen",
-        "recommendation": "Replace with ML-KEM-768"
+        "usage_type": "AMBIGUOUS_USAGE",
+        "recommendation": "Manual Review: Key generation detected. Determine if used for Encryption (ML-KEM) or Signing (ML-DSA)."
     },
     {
         "file": "samples/sample_app.py",
@@ -24,8 +24,8 @@
         "file": "samples/sample_app.py",
         "line": 13,
         "algorithm": "ECC",
-        "usage_type": "Key Exchange/Encryption",
-        "recommendation": "Replace with ML-KEM-768"
+        "usage_type": "AMBIGUOUS_USAGE",
+        "recommendation": "Manual Review: Key generation detected. Determine if used for Key Exchange (ML-KEM) or Signing (ML-DSA)."
     },
     {
         "file": "samples/sample_app.py",

@@ -3,6 +3,7 @@ import subprocess
 import json
 import os
 import sys
+import time
 
 st.set_page_config(page_title="PQC Migration Toolkit", page_icon="🛡️", layout="wide")
 
@@ -22,11 +23,7 @@ if option == "TLS PQC Checker":
     if st.button("Check PQC Support"):
         with st.spinner("Connecting to target..."):
             try:
-                result = subprocess.run(
-                    ["python", "scanner/tls_checker.py", domain],
-                    capture_output=True, text=True, timeout=15
-                )
-                
+                result = subprocess.run([sys.executable, "scanner/tls_checker.py", domain], capture_output=True, text=True, timeout=15)
                 json_path = "reports/tls_scan_result.json"
                 if os.path.exists(json_path):
                     with open(json_path, "r") as f:
@@ -35,44 +32,37 @@ if option == "TLS PQC Checker":
                     if data.get("pqc_supported"):
                         st.success(f"✅ {domain} supports Post-Quantum Hybrid Key Exchange!")
                         st.info(f"Negotiated Group: {data.get('pqc_group')}")
+                    elif data.get("status") == "DNS_ERROR":
+                        st.error(f"❌ DNS Resolution failed for {domain}.")
+                    elif data.get("status") == "NETWORK_ERROR":
+                        st.warning(f"⚠️ Could not establish connection to {domain}.")
                     else:
                         st.warning(f"⚠️ {domain} does not support known PQC groups.")
                     
                     st.json(data)
-                else:
-                    st.error("Result file not found.")
-                    
             except Exception as e:
                 st.error(f"Error running scan: {e}")
 
 # --- Tool 2: AST Code Scanner ---
 elif option == "AST Code Scanner":
     st.header("AST-Based Code Scanner")
-    st.write("Scan a local directory for vulnerable algorithms using AST (no false positives from comments).")
+    st.write("Scan a local directory for vulnerable algorithms using AST.")
     
     target_dir = st.text_input("Enter directory path:", "samples/")
     
     if st.button("Run AST Scan"):
         with st.spinner("Scanning directory..."):
             try:
-                result = subprocess.run(
-                    ["python", "scanner/scan_ast.py", target_dir],
-                    capture_output=True, text=True
-                )
-                
+                result = subprocess.run([sys.executable, "scanner/scan_ast.py", target_dir], capture_output=True, text=True)
                 json_path = "reports/ast_scan_result.json"
                 if os.path.exists(json_path):
                     st.success("Scan completed!")
                     with open(json_path, "r") as f:
                         findings = json.load(f)
-                    
                     if findings:
-                        st.dataframe(findings)  # Display as a table
+                        st.dataframe(findings)
                     else:
                         st.info("No classical cryptography found.")
-                else:
-                    st.error("Report file not found.")
-                    
             except Exception as e:
                 st.error(f"Error running scanner: {e}")
 
@@ -82,24 +72,16 @@ elif option == "PQC Benchmark":
     st.write("Measure the performance and size overhead of NIST PQC algorithms (100 iterations).")
     
     if st.button("Run Benchmark"):
-        with st.spinner("Running 100 iterations... This may take a few seconds."):
+        with st.spinner("Running 100 iterations..."):
             try:
-                result = subprocess.run(
-                    [sys.executable, "scanner/bench_framework.py"],
-                    capture_output=True, text=True
-                )
-                
+                result = subprocess.run([sys.executable, "scanner/bench_framework.py"], capture_output=True, text=True)
                 json_path = "reports/bench_framework_result.json"
                 if os.path.exists(json_path):
                     with open(json_path, "r") as f:
                         data = json.load(f)
-                    
                     st.success("Benchmark completed successfully!")
-                    
                     for algo_data in data:
                         st.subheader(f"Algorithm: {algo_data['algorithm']}")
-                        
-                        # Build a table for statistics
                         table_rows = []
                         for op in ["keygen", "encap", "decap", "sign", "verify"]:
                             if op in algo_data:
@@ -111,15 +93,11 @@ elif option == "PQC Benchmark":
                                     "P95 (ms)": stats["p95_ms"],
                                     "StdDev (ms)": stats["stddev_ms"]
                                 })
-                        
                         st.dataframe(table_rows)
                         st.info(f"Public Key Size: {algo_data['pubkey_size']} bytes")
-                        
-                else:
-                    st.error("Result file not found. Please check the script.")
-                    
             except Exception as e:
                 st.error(f"Error running benchmark: {e}")
+
 # --- Tool 4: Asset Inventory & Risk Assessment ---
 elif option == "Asset Inventory & Risk":
     st.header("Cryptographic Asset Inventory & Risk Assessment")
@@ -128,19 +106,21 @@ elif option == "Asset Inventory & Risk":
     if st.button("Load Inventory & Risk"):
         with st.spinner("Loading assets..."):
             try:
-                # Run inventory and risk scripts
                 subprocess.run([sys.executable, "scanner/asset_inventory.py"], capture_output=True)
                 subprocess.run([sys.executable, "scanner/risk_assessment.py"], capture_output=True)
                 
                 risk_path = "reports/risk_assessment.json"
                 if os.path.exists(risk_path):
+                    file_age = time.time() - os.path.getmtime(risk_path)
+                    if file_age > 300:
+                        st.warning("⚠️ The risk assessment data is older than 5 minutes. Please run fresh scans first.")
+                    
                     with open(risk_path, "r") as f:
                         risk_data = json.load(f)
                     
                     st.success(f"Loaded {len(risk_data)} assets.")
                     st.dataframe(risk_data)
                     
-                    # Show a colorful summary
                     st.subheader("Risk Summary")
                     risk_counts = {"CRITICAL": 0, "HIGH": 0, "MEDIUM": 0, "LOW": 0}
                     for asset in risk_data:
@@ -152,23 +132,11 @@ elif option == "Asset Inventory & Risk":
                     colors = {"CRITICAL": "#d62728", "HIGH": "#ff7f0e", "MEDIUM": "#f1c40f", "LOW": "#2ca02c"}
                     
                     fig = go.Figure(data=[
-                        go.Bar(
-                            x=list(risk_counts.keys()),
-                            y=list(risk_counts.values()),
-                            marker_color=[colors[k] for k in risk_counts.keys()]
-                        )
+                        go.Bar(x=list(risk_counts.keys()), y=list(risk_counts.values()), marker_color=[colors[k] for k in risk_counts.keys()])
                     ])
-                    fig.update_layout(
-                        title="Distribution of Cryptographic Risks",
-                        xaxis_title="Risk Level",
-                        yaxis_title="Number of Assets",
-                        plot_bgcolor="rgba(0,0,0,0)",
-                        paper_bgcolor="rgba(0,0,0,0)",
-                        font=dict(color="white")
-                    )
+                    fig.update_layout(title="Distribution of Cryptographic Risks", xaxis_title="Risk Level", yaxis_title="Number of Assets", plot_bgcolor="rgba(0,0,0,0)", paper_bgcolor="rgba(0,0,0,0)", font=dict(color="white"))
                     st.plotly_chart(fig, use_container_width=True)
                 else:
                     st.error("Risk assessment file not found.")
-                    
             except Exception as e:
                 st.error(f"Error loading inventory: {e}")
