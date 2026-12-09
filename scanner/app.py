@@ -9,7 +9,7 @@ st.title("🛡️ Post-Quantum Cryptography Migration Toolkit")
 st.markdown("Assess cryptographic assets, scan for classical algorithms, and test PQC readiness.")
 
 st.sidebar.header("Navigation")
-option = st.sidebar.radio("Choose a tool:", ["TLS PQC Checker", "AST Code Scanner", "PQC Benchmark"])
+option = st.sidebar.radio("Choose a tool:", ["TLS PQC Checker", "AST Code Scanner", "PQC Benchmark", "Asset Inventory & Risk"])
 
 # --- Tool 1: TLS PQC Checker ---
 if option == "TLS PQC Checker":
@@ -119,3 +119,36 @@ elif option == "PQC Benchmark":
                     
             except Exception as e:
                 st.error(f"Error running benchmark: {e}")
+# --- Tool 4: Asset Inventory & Risk Assessment ---
+elif option == "Asset Inventory & Risk":
+    st.header("Cryptographic Asset Inventory & Risk Assessment")
+    st.write("Review all detected cryptographic assets and their risk levels.")
+    
+    if st.button("Load Inventory & Risk"):
+        with st.spinner("Loading assets..."):
+            try:
+                # Run inventory and risk scripts
+                subprocess.run([sys.executable, "scanner/asset_inventory.py"], capture_output=True)
+                subprocess.run([sys.executable, "scanner/risk_assessment.py"], capture_output=True)
+                
+                risk_path = "reports/risk_assessment.json"
+                if os.path.exists(risk_path):
+                    with open(risk_path, "r") as f:
+                        risk_data = json.load(f)
+                    
+                    st.success(f"Loaded {len(risk_data)} assets.")
+                    st.dataframe(risk_data)
+                    
+                    # Show a simple summary
+                    st.subheader("Risk Summary")
+                    risk_counts = {}
+                    for asset in risk_data:
+                        level = asset.get("risk_level", "UNKNOWN")
+                        risk_counts[level] = risk_counts.get(level, 0) + 1
+                    
+                    st.bar_chart(risk_counts)
+                else:
+                    st.error("Risk assessment file not found. Please check the scripts.")
+                    
+            except Exception as e:
+                st.error(f"Error loading inventory: {e}")                

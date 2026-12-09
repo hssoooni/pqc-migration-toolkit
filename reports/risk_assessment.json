@@ -1,0 +1,52 @@
+[
+    {
+        "type": "Code",
+        "file": "samples/sample_app.py",
+        "line": 6,
+        "algorithm": "RSA",
+        "usage": "Encryption/KeyGen",
+        "recommendation": "Replace with ML-KEM-768",
+        "risk_level": "HIGH",
+        "risk_reason": "Vulnerable to Harvest Now, Decrypt Later attacks."
+    },
+    {
+        "type": "Code",
+        "file": "samples/sample_app.py",
+        "line": 9,
+        "algorithm": "RSA",
+        "usage": "Encryption/KeyGen",
+        "recommendation": "Replace with ML-KEM-768",
+        "risk_level": "HIGH",
+        "risk_reason": "Vulnerable to Harvest Now, Decrypt Later attacks."
+    },
+    {
+        "type": "Code",
+        "file": "samples/sample_app.py",
+        "line": 10,
+        "algorithm": "RSA",
+        "usage": "Digital Signature",
+        "recommendation": "Replace with ML-DSA-65",
+        "risk_level": "MEDIUM",
+        "risk_reason": "Vulnerable to future quantum forgery."
+    },
+    {
+        "type": "Code",
+        "file": "samples/sample_app.py",
+        "line": 13,
+        "algorithm": "ECC",
+        "usage": "Key Exchange/Encryption",
+        "recommendation": "Replace with ML-KEM-768",
+        "risk_level": "HIGH",
+        "risk_reason": "Vulnerable to Harvest Now, Decrypt Later attacks."
+    },
+    {
+        "type": "Code",
+        "file": "samples/sample_app.py",
+        "line": 16,
+        "algorithm": "SHA-1",
+        "usage": "Hashing",
+        "recommendation": "Replace with SHA-256 or Argon2id (if passwords)",
+        "risk_level": "CRITICAL",
+        "risk_reason": "SHA-1 is cryptographically broken."
+    }
+]
