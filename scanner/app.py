@@ -140,16 +140,41 @@ elif option == "Asset Inventory & Risk":
                     st.success(f"Loaded {len(risk_data)} assets.")
                     st.dataframe(risk_data)
                     
-                    # Show a simple summary
+                    # Show a colorful summary
                     st.subheader("Risk Summary")
-                    risk_counts = {}
+                    
+                    # Count risks
+                    risk_counts = {"CRITICAL": 0, "HIGH": 0, "MEDIUM": 0, "LOW": 0}
                     for asset in risk_data:
-                        level = asset.get("risk_level", "UNKNOWN")
-                        risk_counts[level] = risk_counts.get(level, 0) + 1
+                        level = asset.get("risk_level", "UNKNOWN").upper()
+                        if level in risk_counts:
+                            risk_counts[level] += 1
                     
-                    st.bar_chart(risk_counts)
-                else:
-                    st.error("Risk assessment file not found. Please check the scripts.")
+                    # Create a Plotly bar chart
+                    import plotly.graph_objects as go
                     
-            except Exception as e:
-                st.error(f"Error loading inventory: {e}")                
+                    colors = {
+                        "CRITICAL": "#d62728",  # Red
+                        "HIGH": "#ff7f0e",      # Orange
+                        "MEDIUM": "#f1c40f",    # Yellow
+                        "LOW": "#2ca02c"        # Green
+                    }
+                    
+                    fig = go.Figure(data=[
+                        go.Bar(
+                            x=list(risk_counts.keys()),
+                            y=list(risk_counts.values()),
+                            marker_color=[colors[k] for k in risk_counts.keys()]
+                        )
+                    ])
+                    
+                    fig.update_layout(
+                        title="Distribution of Cryptographic Risks",
+                        xaxis_title="Risk Level",
+                        yaxis_title="Number of Assets",
+                        plot_bgcolor="rgba(0,0,0,0)",
+                        paper_bgcolor="rgba(0,0,0,0)",
+                        font=dict(color="white")
+                    )
+                    
+                    st.plotly_chart(fig, use_container_width=True)               
