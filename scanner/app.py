@@ -78,23 +78,44 @@ elif option == "AST Code Scanner":
 # --- Tool 3: PQC Benchmark ---
 elif option == "PQC Benchmark":
     st.header("PQC Performance Benchmark")
-    st.write("Measure the performance and size overhead of NIST PQC algorithms.")
+    st.write("Measure the performance and size overhead of NIST PQC algorithms (100 iterations).")
     
-if st.button("Run Benchmark"):
-        with st.spinner("Running benchmarks..."):
+    if st.button("Run Benchmark"):
+        with st.spinner("Running 100 iterations... This may take a few seconds."):
             try:
-                # Import directly from the local file
-                import sys
-                import os
-                sys.path.insert(0, os.path.abspath('scanner'))
-                from pqc_direct import bench_mlkem_direct, bench_mldsa_direct
+                result = subprocess.run(
+                    [sys.executable, "scanner/bench_framework.py"],
+                    capture_output=True, text=True
+                )
                 
-                results = []
-                results.append(bench_mlkem_direct())
-                results.append(bench_mldsa_direct())
-                
-                st.success("Benchmark completed successfully!")
-                st.dataframe(results)
-                
+                json_path = "reports/bench_framework_result.json"
+                if os.path.exists(json_path):
+                    with open(json_path, "r") as f:
+                        data = json.load(f)
+                    
+                    st.success("Benchmark completed successfully!")
+                    
+                    for algo_data in data:
+                        st.subheader(f"Algorithm: {algo_data['algorithm']}")
+                        
+                        # Build a table for statistics
+                        table_rows = []
+                        for op in ["keygen", "encap", "decap", "sign", "verify"]:
+                            if op in algo_data:
+                                stats = algo_data[op]
+                                table_rows.append({
+                                    "Operation": op.capitalize(),
+                                    "Mean (ms)": stats["mean_ms"],
+                                    "Median (ms)": stats["median_ms"],
+                                    "P95 (ms)": stats["p95_ms"],
+                                    "StdDev (ms)": stats["stddev_ms"]
+                                })
+                        
+                        st.dataframe(table_rows)
+                        st.info(f"Public Key Size: {algo_data['pubkey_size']} bytes")
+                        
+                else:
+                    st.error("Result file not found. Please check the script.")
+                    
             except Exception as e:
                 st.error(f"Error running benchmark: {e}")

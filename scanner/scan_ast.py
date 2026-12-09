@@ -1,57 +1,14 @@
 #!/usr/bin/env python3
 """
-PQC AST-based Scanner
-Uses Python's AST (Abstract Syntax Tree) to accurately detect cryptographic usage 
-without false positives from comments or strings.
+PQC AST-based Scanner v2
+Uses a context-aware engine to accurately detect cryptographic usage.
 """
-import ast
 import sys
 import os
 import json
+import ast
 from pathlib import Path
-
-class CryptoVisitor(ast.NodeVisitor):
-    def __init__(self):
-        self.findings = []
-        self.current_file = ""
-        
-    def visit_Call(self, node):
-        # Look for function calls like rsa.generate_private_key()
-        func_name = ""
-        if isinstance(node.func, ast.Attribute):
-            if isinstance(node.func.value, ast.Name):
-                func_name = f"{node.func.value.id}.{node.func.attr}"
-            else:
-                func_name = node.func.attr
-        elif isinstance(node.func, ast.Name):
-            func_name = node.func.id
-
-        # Detect RSA usage
-        if "rsa" in func_name.lower():
-            # Differentiate between encryption and signing
-            if "sign" in func_name.lower() or "verify" in func_name.lower():
-                self._add_finding(node, "RSA", "Signature", "Replace with ML-DSA-65")
-            else:
-                self._add_finding(node, "RSA", "Encryption/KeyGen", "Replace with ML-KEM-768")
-                
-        # Detect ECC usage
-        if "ec" in func_name.lower() or "elliptic" in func_name.lower():
-            self._add_finding(node, "ECC", "Encryption", "Replace with ML-KEM-768")
-            
-        # Detect SHA-1 usage
-        if "sha1" in func_name.lower() or "sha-1" in func_name.lower():
-            self._add_finding(node, "SHA-1", "Hashing", "Replace with SHA-256 or SHA-3")
-
-        self.generic_visit(node)
-
-    def _add_finding(self, node, algo, usage_type, recommendation):
-        self.findings.append({
-            "file": self.current_file,
-            "line": node.lineno,
-            "algorithm": algo,
-            "usage_type": usage_type,
-            "recommendation": recommendation
-        })
+from ast_engine import CryptoVisitor
 
 def scan_file(filepath):
     with open(filepath, "r", encoding="utf-8") as f:
@@ -81,7 +38,6 @@ def main():
                 if findings:
                     all_findings.extend(findings)
 
-    # Save to JSON for the Web UI
     out_path = Path("reports/ast_scan_result.json")
     out_path.parent.mkdir(parents=True, exist_ok=True)
     with open(out_path, "w") as f:
@@ -89,7 +45,7 @@ def main():
 
     print(f"[+] Found {len(all_findings)} findings. Saved to {out_path}")
     for f in all_findings:
-        print(f"  - {f['file']}:{f['line']} -> {f['algorithm']} ({f['usage_type']})")
+        print(f"  - {f['file']}:{f['line']} -> {f['algorithm']} ({f['usage_type']}) -> {f['recommendation']}")
 
 if __name__ == "__main__":
     main()

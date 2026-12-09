@@ -1,30 +1,37 @@
 [
     {
         "file": "samples/sample_app.py",
-        "line": 5,
+        "line": 6,
         "algorithm": "RSA",
         "usage_type": "Encryption/KeyGen",
         "recommendation": "Replace with ML-KEM-768"
     },
     {
         "file": "samples/sample_app.py",
-        "line": 6,
-        "algorithm": "ECC",
-        "usage_type": "Encryption",
-        "recommendation": "Replace with ML-KEM-768"
-    },
-    {
-        "file": "samples/sample_app.py",
-        "line": 6,
-        "algorithm": "ECC",
-        "usage_type": "Encryption",
+        "line": 9,
+        "algorithm": "RSA",
+        "usage_type": "Encryption/KeyGen",
         "recommendation": "Replace with ML-KEM-768"
     },
     {
         "file": "samples/sample_app.py",
         "line": 10,
+        "algorithm": "RSA",
+        "usage_type": "Digital Signature",
+        "recommendation": "Replace with ML-DSA-65"
+    },
+    {
+        "file": "samples/sample_app.py",
+        "line": 13,
+        "algorithm": "ECC",
+        "usage_type": "Key Exchange/Encryption",
+        "recommendation": "Replace with ML-KEM-768"
+    },
+    {
+        "file": "samples/sample_app.py",
+        "line": 16,
         "algorithm": "SHA-1",
         "usage_type": "Hashing",
-        "recommendation": "Replace with SHA-256 or SHA-3"
+        "recommendation": "Replace with SHA-256 or Argon2id (if passwords)"
     }
 ]

@@ -1,7 +1,6 @@
 {
-    "hostname": "google.com",
-    "pqc_supported": true,
-    "pqc_group": "X25519MLKEM768",
-    "tls_version": "TLSv1.3",
-    "cipher": "TLS_AES_256_GCM_SHA384"
+    "hostname": "thisdomaindoesnotexist12345.com",
+    "status": "DNS_ERROR",
+    "pqc_supported": false,
+    "error": "Could not resolve hostname."
 }

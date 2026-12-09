@@ -1,0 +1,49 @@
+[
+    {
+        "algorithm": "ML-KEM-768",
+        "keygen": {
+            "mean_ms": 0.6613,
+            "median_ms": 0.1089,
+            "p95_ms": 0.1225,
+            "stddev_ms": 5.5134
+        },
+        "encap": {
+            "mean_ms": 0.0275,
+            "median_ms": 0.0266,
+            "p95_ms": 0.029,
+            "stddev_ms": 0.0046
+        },
+        "decap": {
+            "mean_ms": 0.0414,
+            "median_ms": 0.0406,
+            "p95_ms": 0.0445,
+            "stddev_ms": 0.004
+        },
+        "pubkey_size": 1184,
+        "ciphertext_size": 1088,
+        "secret_size": 32
+    },
+    {
+        "algorithm": "ML-DSA-65",
+        "keygen": {
+            "mean_ms": 0.1106,
+            "median_ms": 0.0999,
+            "p95_ms": 0.2465,
+            "stddev_ms": 0.0571
+        },
+        "sign": {
+            "mean_ms": 0.2156,
+            "median_ms": 0.1771,
+            "p95_ms": 0.5945,
+            "stddev_ms": 0.148
+        },
+        "verify": {
+            "mean_ms": 0.0665,
+            "median_ms": 0.059,
+            "p95_ms": 0.1449,
+            "stddev_ms": 0.0249
+        },
+        "pubkey_size": 1952,
+        "signature_size": 3309
+    }
+]
