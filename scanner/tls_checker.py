@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
-TLS Hybrid Key Exchange Checker v3 (Robust with Timestamp)
-Handles DNS errors, timeouts, and records a timestamp for freshness checks.
+TLS Hybrid Key Exchange Checker v4 (Standard vs Experimental)
+Distinguishes between NIST-standardized and experimental PQC groups.
 """
 import subprocess
 import sys
@@ -11,7 +11,12 @@ import socket
 from pathlib import Path
 from datetime import datetime
 
-PQC_GROUPS = ["X25519MLKEM768", "X25519Kyber768Draft00", "SecP256r1MLKEM768"]
+# Define groups with their status
+PQC_GROUPS = {
+    "X25519MLKEM768": "Standard (NIST FIPS 203)",
+    "X25519Kyber768Draft00": "Experimental (Draft)",
+    "SecP256r1MLKEM768": "Standard (NIST FIPS 203)"
+}
 
 def check_dns(hostname):
     try:
@@ -34,11 +39,12 @@ def check_pqc_tls(hostname, port=443):
         }
 
     supported_group = None
+    group_type = "None"
     output = ""
     connection_successful = False
     network_error = False
 
-    for group in PQC_GROUPS:
+    for group, g_type in PQC_GROUPS.items():
         cmd = ["openssl", "s_client", "-connect", f"{hostname}:{port}", "-groups", group, "-brief", "-tls1_3"]
         try:
             result = subprocess.run(cmd, input="Q\n", text=True, capture_output=True, timeout=10)
@@ -53,6 +59,7 @@ def check_pqc_tls(hostname, port=443):
                 group_match = re.search(r"Negotiated TLS1\.3 group:\s*(\S+)", current_output)
                 if group_match and group_match.group(1) == group:
                     supported_group = group
+                    group_type = g_type
                     output = current_output
                     break
         except subprocess.TimeoutExpired:
@@ -61,7 +68,7 @@ def check_pqc_tls(hostname, port=443):
 
     if supported_group:
         status = "PQC_SUPPORTED"
-        print(f"[+] {hostname} supports PQC group: {supported_group} (Verified)!")
+        print(f"[+] {hostname} supports PQC group: {supported_group} ({group_type})!")
     elif network_error and not connection_successful:
         status = "NETWORK_ERROR"
         print(f"[!] Could not establish any TLS connection to {hostname}.")
@@ -83,6 +90,7 @@ def check_pqc_tls(hostname, port=443):
         "status": status,
         "pqc_supported": status == "PQC_SUPPORTED",
         "pqc_group": supported_group if supported_group else "None",
+        "group_type": group_type,
         "tls_version": version_match.group(1) if version_match else "Unknown",
         "cipher": cipher_match.group(1) if cipher_match else "Unknown"
     }
