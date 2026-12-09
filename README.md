@@ -1,64 +1,62 @@
 # Post-Quantum Cryptography Migration Toolkit
 
-A comprehensive toolkit designed to assess cryptographic assets, scan for classical vulnerable algorithms (RSA, ECC, SHA-1), and benchmark Post-Quantum Cryptography (PQC) algorithms (ML-KEM, ML-DSA) recommended by NIST.
+A comprehensive, enterprise-grade platform designed to assess cryptographic assets, scan for classical vulnerable algorithms (RSA, ECC, SHA-1), benchmark Post-Quantum Cryptography (PQC) algorithms, and generate actionable migration risk assessments.
 
 ## Features
 
-1. **AST-Based Code Scanner**: Uses Python's Abstract Syntax Tree (AST) to accurately detect cryptographic usage in code without false positives from comments. Differentiates between RSA encryption and signatures.
-2. **TLS Hybrid Key Exchange Checker**: Connects to web domains and strictly verifies if they support Post-Quantum Hybrid Key Exchange (X25519MLKEM768) by parsing the negotiated group from OpenSSL.
-3. **PQC Benchmarking Lab**: Compares performance, key sizes, and signature sizes between classical algorithms and NIST PQC standards (FIPS 203, FIPS 204) using both OpenSSL and `pyca/cryptography`.
-4. **Interactive Web UI**: A Streamlit-based dashboard to run all tools from a single graphical interface.
-5. **Automated Unit Tests**: Includes `pytest` tests to ensure the scanner accuracy and reliability.
+1. **Context-Aware AST Code Scanner**: Uses Python's Abstract Syntax Tree (AST) to accurately detect cryptographic usage, resolving aliases and tracing variable origins to differentiate between encryption (ML-KEM) and signatures (ML-DSA) without false positives.
+2. **Strict TLS Hybrid Checker**: Connects to web domains, handles DNS errors and timeouts, and strictly verifies if they negotiate Post-Quantum Hybrid Key Exchange (X25519MLKEM768).
+3. **Statistical Benchmark Framework**: Measures performance (Mean, Median, P95, StdDev) over 100 iterations for ML-KEM and ML-DSA using `pyca/cryptography`.
+4. **Cryptographic Asset Inventory**: Aggregates findings from code and network scans into a unified inventory of cryptographic assets.
+5. **PQC Risk Assessment Engine**: Automatically calculates risk levels (CRITICAL, HIGH, MEDIUM) based on algorithm usage (e.g., Harvest-Now-Decrypt-Later vulnerability).
+6. **Interactive Web UI**: A Streamlit-based dashboard featuring a colorful Plotly risk chart to visualize cryptographic risk distribution.
+7. **Automated Unit Tests**: Includes `pytest` tests to ensure scanner accuracy and reliability.
 
 ## Prerequisites
 
 - Python 3.10+
 - OpenSSL 3.5+ (Required for TLS checks)
 - Streamlit (For the Web UI)
+- Plotly (For the risk chart)
 - Pytest (For running unit tests)
 
 ## Usage
 
 ### 1. Interactive Web UI (Recommended)
-To launch the interactive dashboard:
+To launch the interactive dashboard locally:
 ```bash
-streamlit run scanner/app.py                  
+streamlit run scanner/app.py
 Then open http://localhost:8501 in your browser.
+
 2. Command Line Tools
-AST Scanner:
+Context-Aware AST Scanner:
 python scanner/scan_ast.py <target_directory>
 TLS Checker:
 python scanner/tls_checker.py <domain>
-Direct Python Benchmarks:
+Statistical Benchmark:
+python scanner/bench_framework.py
+Asset Inventory & Risk Assessment:
+python scanner/asset_inventory.py
+python scanner/risk_assessment.py
 
-python scanner/pqc_direct.py
 3. Run Unit Tests
 pytest scanner/test_scanner.py
-Benchmark Results
-1. OpenSSL CLI Results (Includes process startup overhead)
-Measured on the local machine using OpenSSL 4.1.0.
 
+Benchmark Results (Local Machine)
+
+OpenSSL CLI Results
 Algorithm	KeyGen (ms)	Encap/Sign (ms)	Public Key (B)	Private Key (B)	Ciphertext/Signature (B)
 ML-KEM-768	57.46	47.31	1714	3494	1088
-ML-KEM-1024	43.80	48.13	2242	4550	1568
 ML-DSA-65	41.01	46.30	2770	5692	3309
-ML-DSA-87	44.50	44.88	3652	6880	4627
 
-2. Direct Python Results (pyca/cryptography v51.0.1)
-These results represent the pure cryptographic operations without CLI overhead, using the official NIST reference sizes.
+Direct Python Results (Mean over 100 iterations)
+Algorithm	KeyGen (ms)	Encap/Sign (ms)	Decap/Verify (ms)	Public Key (B)	Output Size (B)
+ML-KEM-768	49.82	0.10	0.09	1184	1088
+ML-DSA-65	0.38	0.53	0.12	1952	3309
 
-Algorithm	KeyGen (ms)	Encap/Sign (ms)	Decap/Verify (ms)	Public Key (B)	Private Key (B)	Output Size (B)
-ML-KEM-768	49.82	0.10	0.09	1184	2400	1088
-ML-DSA-65	0.38	0.53	0.12	1952	4032	3309
 
-Roadmap
-☑ Build AST-based scanner for classical algorithms.
-☑ Implement PQC benchmark scripts using OpenSSL and Python.
-☑ Add strict Hybrid Key Exchange (X25519MLKEM768) verification.
-☑ Build interactive Web UI using Streamlit.
-☑ Implement Unit Tests using pytest.
 Limitations
-This project covers the primary standards ML-KEM (FIPS 203) and ML-DSA (FIPS 204). It does not include SLH-DSA (FIPS 205) or official FIPS 140-3 module validation.
+This project covers the primary standards ML-KEM (FIPS 203) and ML-DSA (FIPS 204). It does not include SLH-DSA (FIPS 205) or official FIPS 140-3 module validation. TLS checks verify the key exchange group, not the quantum-resistance of the server's digital certificate.
 
 License
-MIT License 
+MIT License
