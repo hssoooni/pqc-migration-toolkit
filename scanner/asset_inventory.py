@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Cryptographic Asset Inventory v2 (with Run ID in output)
+Cryptographic Asset Inventory v3
 """
 import json
 import os
@@ -53,7 +53,8 @@ def build_inventory():
             "pqc_supported": tls_data.get("pqc_supported"),
             "pqc_group": tls_data.get("pqc_group"),
             "group_type": tls_data.get("group_type"),
-            "tls_version": tls_data.get("tls_version")
+            "tls_version": tls_data.get("tls_version"),
+            "status": tls_data.get("status")
         })
 
     out_path = Path("reports/asset_inventory.json")

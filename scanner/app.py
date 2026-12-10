@@ -16,35 +16,27 @@ option = st.sidebar.radio("Choose a tool:", ["TLS PQC Checker", "AST Code Scanne
 # --- Tool 1: TLS PQC Checker ---
 if option == "TLS PQC Checker":
     st.header("TLS Hybrid Key Exchange Checker")
-    st.write("Check if a website supports Post-Quantum Hybrid Key Exchange (X25519MLKEM768).")
+    st.write("Check if a website supports Post-Quantum Hybrid Key Exchange.")
     
     domain = st.text_input("Enter domain (e.g., google.com):", "google.com")
     
     if st.button("Check PQC Support"):
         with st.spinner("Connecting to target..."):
             try:
-                result = subprocess.run([sys.executable, "scanner/tls_checker.py", domain], capture_output=True, text=True, timeout=15)
-                if result.returncode != 0:
-                    st.error("TLS Check failed.")
-                    st.text(result.stderr)
+                res = subprocess.run([sys.executable, "scanner/tls_checker.py", domain], capture_output=True, text=True, timeout=20)
+                if res.returncode != 0:
+                    st.error("Scan failed.")
+                    st.text(res.stderr)
                 else:
                     json_path = "reports/tls_scan_result.json"
                     if os.path.exists(json_path):
                         with open(json_path, "r") as f:
                             data = json.load(f)
-                        
                         if data.get("pqc_supported"):
                             st.success(f"✅ {domain} supports Post-Quantum Hybrid Key Exchange!")
                             st.info(f"Negotiated Group: {data.get('pqc_group')}")
-                        elif data.get("status") == "DNS_ERROR":
-                            st.error(f"❌ DNS Resolution failed for {domain}.")
-                        elif data.get("status") == "NETWORK_ERROR":
-                            st.warning(f"⚠️ Could not establish connection to {domain}.")
-                        elif data.get("status") == "OPENSSL_UNSUPPORTED":
-                            st.error(f"❌ Local OpenSSL does not support the required PQC groups.")
                         else:
-                            st.warning(f"⚠️ {domain} does not support known PQC groups.")
-                        
+                            st.warning(f"⚠️ {domain} does not support known PQC groups (Status: {data.get('status')}).")
                         st.json(data)
             except Exception as e:
                 st.error(f"Error running scan: {e}")
@@ -59,17 +51,17 @@ elif option == "AST Code Scanner":
     if st.button("Run AST Scan"):
         with st.spinner("Scanning directory..."):
             try:
-                result = subprocess.run([sys.executable, "scanner/scan_ast.py", target_dir], capture_output=True, text=True)
-                if result.returncode != 0:
-                    st.error("AST Scan failed.")
-                    st.text(result.stderr)
+                res = subprocess.run([sys.executable, "scanner/scan_ast.py", target_dir], capture_output=True, text=True)
+                if res.returncode != 0:
+                    st.error("Scan failed.")
+                    st.text(res.stderr)
                 else:
                     json_path = "reports/ast_scan_result.json"
                     if os.path.exists(json_path):
-                        st.success("Scan completed!")
                         with open(json_path, "r") as f:
                             data = json.load(f)
                             findings = data.get("findings", [])
+                        st.success("Scan completed!")
                         if findings:
                             st.dataframe(findings)
                         else:
@@ -85,20 +77,18 @@ elif option == "PQC Benchmark":
     if st.button("Run Benchmark"):
         with st.spinner("Running 100 iterations..."):
             try:
-                result = subprocess.run([sys.executable, "scanner/bench_framework.py"], capture_output=True, text=True)
-                if result.returncode != 0:
+                res = subprocess.run([sys.executable, "scanner/bench_framework.py"], capture_output=True, text=True)
+                if res.returncode != 0:
                     st.error("Benchmark failed.")
-                    st.text(result.stderr)
+                    st.text(res.stderr)
                 else:
                     json_path = "reports/bench_framework_result.json"
                     if os.path.exists(json_path):
                         with open(json_path, "r") as f:
                             data = json.load(f)
                         st.success("Benchmark completed successfully!")
-                        
                         st.subheader("Environment Information")
                         st.json(data.get("environment", {}))
-                        
                         for algo_data in data.get("benchmarks", []):
                             st.subheader(f"Algorithm: {algo_data['algorithm']}")
                             table_rows = []
@@ -120,7 +110,7 @@ elif option == "PQC Benchmark":
 # --- Tool 4: Full Assessment ---
 elif option == "Full Assessment":
     st.header("Full Cryptographic Assessment")
-    st.write("Run all scans (Code AST, TLS, Inventory, Risk) in one go to ensure fresh data.")
+    st.write("Run all scans sequentially to ensure fresh data.")
     
     target_dir = st.text_input("Enter directory path:", "samples/")
     domain = st.text_input("Enter domain to test:", "google.com")
@@ -130,38 +120,31 @@ elif option == "Full Assessment":
             import uuid
             shared_run_id = str(uuid.uuid4())
             try:
-                # Step 1: Run AST
+                # Step 1: AST
                 res_ast = subprocess.run([sys.executable, "scanner/scan_ast.py", target_dir, shared_run_id], capture_output=True, text=True)
                 if res_ast.returncode != 0:
-                    st.error("AST Scan failed. Check the code or directory.")
-                    st.text(res_ast.stderr)
-                    st.stop()
+                    st.error("AST Scan failed."); st.text(res_ast.stderr); st.stop()
 
-                # Step 2: Run TLS
+                # Step 2: TLS
                 res_tls = subprocess.run([sys.executable, "scanner/tls_checker.py", domain, shared_run_id], capture_output=True, text=True)
                 if res_tls.returncode != 0:
-                    st.error("TLS Scan failed. Check the domain or network.")
-                    st.text(res_tls.stderr)
-                    st.stop()
+                    st.error("TLS Scan failed."); st.text(res_tls.stderr); st.stop()
 
-                # Step 3: Build Inventory
+                # Step 3: Inventory
                 res_inv = subprocess.run([sys.executable, "scanner/asset_inventory.py"], capture_output=True, text=True)
                 if res_inv.returncode != 0:
-                    st.error("Inventory build failed (Run ID mismatch?).")
-                    st.text(res_inv.stdout + res_inv.stderr)
-                    st.stop()
+                    st.error("Inventory failed (Run ID mismatch?)."); st.text(res_inv.stdout + res_inv.stderr); st.stop()
 
-                # Step 4: Risk Assessment
+                # Step 4: Risk
                 res_risk = subprocess.run([sys.executable, "scanner/risk_assessment.py"], capture_output=True, text=True)
                 if res_risk.returncode != 0:
-                    st.error("Risk Assessment failed.")
-                    st.text(res_risk.stderr)
-                    st.stop()
-                
+                    st.error("Risk Assessment failed."); st.text(res_risk.stderr); st.stop()
+
                 risk_path = "reports/risk_assessment.json"
                 if os.path.exists(risk_path):
                     with open(risk_path, "r") as f:
-                        risk_data = json.load(f)
+                        risk_data_container = json.load(f)
+                        risk_data = risk_data_container.get("assets", [])
                     
                     st.success(f"Assessment completed! Loaded {len(risk_data)} assets.")
                     
@@ -171,7 +154,6 @@ elif option == "Full Assessment":
                     if code_assets:
                         st.subheader("Code Assets")
                         st.dataframe(code_assets)
-                        
                     if network_assets:
                         st.subheader("Network Assets")
                         st.dataframe(network_assets)
@@ -186,12 +168,10 @@ elif option == "Full Assessment":
                     import plotly.graph_objects as go
                     colors = {"CRITICAL": "#d62728", "HIGH": "#ff7f0e", "MEDIUM": "#f1c40f", "LOW": "#2ca02c", "UNKNOWN": "#7f8c8d"}
                     
-                    fig = go.Figure(data=[
-                        go.Bar(x=list(risk_counts.keys()), y=list(risk_counts.values()), marker_color=[colors[k] for k in risk_counts.keys()])
-                    ])
-                    fig.update_layout(title="Distribution of Cryptographic Risks", xaxis_title="Risk Level", yaxis_title="Number of Assets", plot_bgcolor="rgba(0,0,0,0)", paper_bgcolor="rgba(0,0,0,0)", font=dict(color="white"))
+                    fig = go.Figure(data=[go.Bar(x=list(risk_counts.keys()), y=list(risk_counts.values()), marker_color=[colors[k] for k in risk_counts.keys()])])
+                    fig.update_layout(title="Risk Distribution", plot_bgcolor="rgba(0,0,0,0)", paper_bgcolor="rgba(0,0,0,0)", font=dict(color="white"))
                     st.plotly_chart(fig, use_container_width=True)
                 else:
                     st.error("Risk assessment file not found.")
             except Exception as e:
-                st.error(f"Error running full assessment: {e}")
+                st.error(f"Error: {e}")

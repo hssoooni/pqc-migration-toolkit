@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-TLS Hybrid Key Exchange Checker v8 (Real OpenSSL Check & Fixed Run ID)
+TLS Hybrid Key Exchange Checker v9 (Real OpenSSL Support & Better Connectivity)
 """
 import subprocess
 import sys
@@ -19,8 +19,17 @@ PQC_GROUPS = {
 }
 
 def check_internet():
+    """Check internet by trying to connect to a public DNS and an HTTPS site."""
     try:
-        socket.create_connection(("8.8.8.8", 53), timeout=3)
+        # Try Cloudflare DNS
+        socket.create_connection(("1.1.1.1", 53), timeout=3)
+        return True
+    except OSError:
+        pass
+    
+    try:
+        # Try Google HTTPS
+        socket.create_connection(("8.8.8.8", 443), timeout=3)
         return True
     except OSError:
         return False
@@ -33,19 +42,23 @@ def check_dns(hostname):
         return False
 
 def check_openssl_support(group):
-    """Actually test if local OpenSSL supports the group."""
-    cmd = ["openssl", "s_client", "-groups", group, "-help"]
+    """Actually test if local OpenSSL supports the group by attempting a connection to a known host."""
+    # We test against a host that supports PQC (e.g., google.com)
+    # If OpenSSL doesn't support the group, it will fail with "unknown group"
+    cmd = ["openssl", "s_client", "-connect", "google.com:443", "-groups", group, "-brief", "-tls1_3"]
     try:
-        result = subprocess.run(cmd, capture_output=True, text=True, timeout=5)
+        result = subprocess.run(cmd, input="Q\n", text=True, capture_output=True, timeout=5)
+        output = (result.stdout + result.stderr).lower()
         # If OpenSSL says "unknown group", it doesn't support it
-        return "unknown group" not in result.stderr.lower()
+        if "unknown group" in output or "no suitable key share" in output:
+            return False
+        return True
     except Exception:
         return False
 
 def check_pqc_tls(hostname, port=443, run_id=None):
     print(f"[*] Testing PQC support for {hostname}:{port} using OpenSSL...")
 
-    # Use provided run_id or generate a new one
     if not run_id:
         run_id = str(uuid.uuid4())
 
@@ -69,7 +82,6 @@ def check_pqc_tls(hostname, port=443, run_id=None):
     openssl_error = False
 
     for group, g_type in PQC_GROUPS.items():
-        # Check if OpenSSL supports this group before testing
         if not check_openssl_support(group):
             openssl_error = True
             continue

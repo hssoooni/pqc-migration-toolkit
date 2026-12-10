@@ -1,5 +1,5 @@
 {
-    "run_id": "v8-final",
+    "run_id": "v1.0-final",
     "code_assets": [
         {
             "type": "Code",
@@ -7,7 +7,7 @@
             "line": 6,
             "algorithm": "RSA",
             "usage": "AMBIGUOUS_USAGE",
-            "recommendation": "Manual Review: Key generation detected. Determine if used for Encryption or Signing."
+            "recommendation": "Manual Review: Key generation detected."
         },
         {
             "type": "Code",
@@ -15,7 +15,7 @@
             "line": 9,
             "algorithm": "RSA",
             "usage": "AMBIGUOUS_USAGE",
-            "recommendation": "Manual Review: Key generation detected. Determine if used for Encryption or Signing."
+            "recommendation": "Manual Review: Key generation detected."
         },
         {
             "type": "Code",
@@ -31,7 +31,7 @@
             "line": 13,
             "algorithm": "ECC",
             "usage": "AMBIGUOUS_USAGE",
-            "recommendation": "Manual Review: Key generation detected. Determine if used for Key Exchange or Signing."
+            "recommendation": "Manual Review: Key generation detected."
         },
         {
             "type": "Code",
@@ -49,7 +49,8 @@
             "pqc_supported": true,
             "pqc_group": "X25519MLKEM768",
             "group_type": "Hybrid (X25519 + ML-KEM)",
-            "tls_version": "TLSv1.3"
+            "tls_version": "TLSv1.3",
+            "status": "PQC_SUPPORTED"
         }
     ]
 }
