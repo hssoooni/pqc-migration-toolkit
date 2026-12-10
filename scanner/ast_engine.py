@@ -34,13 +34,18 @@ class CryptoVisitor(ast.NodeVisitor):
                     algo_family = "RSA"
                 elif re.search(r'\bec\b', lower_name) or "elliptic" in lower_name:
                     algo_family = "ECC"
+                elif "x25519" in lower_name or "x448" in lower_name:
+                    algo_family = "X25519/X448"
+                elif "ecdh" in lower_name:
+                    algo_family = "ECDH"
+                elif "ecdsa" in lower_name:
+                    algo_family = "ECDSA"
                 
                 if not algo_family:
                     parts = func_name.split('.')
                     if len(parts) > 1 and parts[0] in self.var_origins:
                         algo_family, _ = self.var_origins[parts[0]]
                 
-                # Track all assignments, including public_key()
                 if algo_family:
                     for target in node.targets:
                         if isinstance(target, ast.Name):
@@ -57,7 +62,6 @@ class CryptoVisitor(ast.NodeVisitor):
         base_var = parts[0]
         algo_family = None
         
-        # Resolve variable origins
         if base_var in self.var_origins:
             algo_family, original_func = self.var_origins[base_var]
             func_name = f"{original_func}.{'.'.join(parts[1:])}"
@@ -68,7 +72,19 @@ class CryptoVisitor(ast.NodeVisitor):
 
         lower_name = func_name.lower()
         
-        # Context-Aware Detection
+        # Check for ECDH/ECDSA in arguments (e.g., key.exchange(ec.ECDH()))
+        is_ecdh_call = False
+        is_ecdsa_call = False
+        for arg in node.args:
+            if isinstance(arg, ast.Call):
+                arg_name = self._get_func_name(arg.func)
+                if arg_name:
+                    if "ecdh" in arg_name.lower():
+                        is_ecdh_call = True
+                    if "ecdsa" in arg_name.lower():
+                        is_ecdsa_call = True
+
+        # RSA / ECC Detection
         if re.search(r'\brsa\b', lower_name) or (algo_family == "RSA"):
             if "sign" in lower_name or "verify" in lower_name:
                 self._add_finding(node, "RSA", "Digital Signature", "Replace with ML-DSA-65")
@@ -78,13 +94,24 @@ class CryptoVisitor(ast.NodeVisitor):
                 self._add_finding(node, "RSA", "AMBIGUOUS_USAGE", "Manual Review: Key generation detected.")
 
         elif re.search(r'\bec\b', lower_name) or (algo_family == "ECC"):
-            if "sign" in lower_name or "verify" in lower_name:
-                self._add_finding(node, "ECC", "Digital Signature", "Replace with ML-DSA-65")
-            elif "exchange" in lower_name or "derive" in lower_name:
-                self._add_finding(node, "ECC", "Key Exchange", "Replace with ML-KEM-768")
+            if "sign" in lower_name or "verify" in lower_name or is_ecdsa_call:
+                self._add_finding(node, "ECDSA", "Digital Signature", "Replace with ML-DSA-65")
+            elif "exchange" in lower_name or "derive" in lower_name or is_ecdh_call:
+                self._add_finding(node, "ECDH", "Key Exchange", "Replace with X25519MLKEM768 (Hybrid)")
             elif "generate" in lower_name:
                 self._add_finding(node, "ECC", "AMBIGUOUS_USAGE", "Manual Review: Key generation detected.")
 
+        # Modern Key Exchange Detection
+        elif "x25519" in lower_name or "x448" in lower_name or (algo_family == "X25519/X448"):
+            self._add_finding(node, "X25519/X448", "Key Exchange", "Replace with X25519MLKEM768 (Hybrid)")
+
+        elif "ecdh" in lower_name or (algo_family == "ECDH"):
+            self._add_finding(node, "ECDH", "Key Exchange", "Replace with X25519MLKEM768 (Hybrid)")
+
+        elif "ecdsa" in lower_name or (algo_family == "ECDSA"):
+            self._add_finding(node, "ECDSA", "Digital Signature", "Replace with ML-DSA-65")
+
+        # SHA-1 Detection
         elif "sha1" in lower_name or "sha-1" in lower_name:
             self._add_finding(node, "SHA-1", "Hashing", "Replace with SHA-256 or Argon2id (if passwords)")
 
