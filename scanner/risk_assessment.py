@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-PQC Risk Assessment Engine v4 (Handles SCAN_FAILED & UNKNOWN)
+PQC Risk Assessment Engine v5 (Independent UNKNOWN)
 """
 import json
 from pathlib import Path
@@ -26,17 +26,16 @@ def calculate_code_risk(asset):
 def calculate_network_risk(asset):
     status = asset.get("status", "UNKNOWN").upper()
     
-    # If scan failed, we cannot determine the risk
-    if status in ["DNS_ERROR", "NETWORK_ERROR", "LOCAL_NETWORK_ERROR", "OPENSSL_UNSUPPORTED"]:
-        return "UNKNOWN", f"Scan failed ({status}). Risk cannot be determined."
-        
-    if asset.get("pqc_supported") is True:
+    if status == "PQC_SUPPORTED":
         return "LOW", "Server supports PQC Hybrid Key Exchange."
-    else:
+    elif status == "PQC_NOT_SUPPORTED":
         return "HIGH", "Server does not support PQC."
+    else:
+        # All other statuses (DNS_ERROR, NETWORK_ERROR, UNKNOWN, etc.) are UNKNOWN
+        return "UNKNOWN", f"Scan failed or status is {status}. Risk cannot be determined."
 
 def assess_risks():
-    print("[*] Running PQC Risk Assessment v4...")
+    print("[*] Running PQC Risk Assessment v5...")
     
     inventory_path = Path("reports/asset_inventory.json")
     if not inventory_path.exists():
@@ -53,14 +52,14 @@ def assess_risks():
         risk_level, reason = calculate_code_risk(asset)
         asset["risk_level"] = risk_level
         asset["risk_reason"] = reason
-        asset["run_id"] = run_id  # Store run_id in every asset
+        asset["run_id"] = run_id
         assessed.append(asset)
         
     for asset in inventory.get("network_assets", []):
         risk_level, reason = calculate_network_risk(asset)
         asset["risk_level"] = risk_level
         asset["risk_reason"] = reason
-        asset["run_id"] = run_id  # Store run_id in every asset
+        asset["run_id"] = run_id
         assessed.append(asset)
         
     out_path = Path("reports/risk_assessment.json")

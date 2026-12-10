@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-TLS Hybrid Key Exchange Checker v9 (Real OpenSSL Support & Better Connectivity)
+TLS Hybrid Key Exchange Checker v10 (True Local OpenSSL Support Check)
 """
 import subprocess
 import sys
@@ -19,16 +19,12 @@ PQC_GROUPS = {
 }
 
 def check_internet():
-    """Check internet by trying to connect to a public DNS and an HTTPS site."""
     try:
-        # Try Cloudflare DNS
         socket.create_connection(("1.1.1.1", 53), timeout=3)
         return True
     except OSError:
         pass
-    
     try:
-        # Try Google HTTPS
         socket.create_connection(("8.8.8.8", 443), timeout=3)
         return True
     except OSError:
@@ -42,10 +38,10 @@ def check_dns(hostname):
         return False
 
 def check_openssl_support(group):
-    """Actually test if local OpenSSL supports the group by attempting a connection to a known host."""
-    # We test against a host that supports PQC (e.g., google.com)
-    # If OpenSSL doesn't support the group, it will fail with "unknown group"
-    cmd = ["openssl", "s_client", "-connect", "google.com:443", "-groups", group, "-brief", "-tls1_3"]
+    """True local check: try to generate a key or start an s_client to localhost (which will fail)."""
+    # The only way to test local support is to try to use the group in an s_client command
+    # against a dummy host. If OpenSSL doesn't support it, it will fail immediately.
+    cmd = ["openssl", "s_client", "-connect", "localhost:1", "-groups", group, "-brief"]
     try:
         result = subprocess.run(cmd, input="Q\n", text=True, capture_output=True, timeout=5)
         output = (result.stdout + result.stderr).lower()
