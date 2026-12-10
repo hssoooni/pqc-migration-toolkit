@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-TLS Hybrid Key Exchange Checker v7 (Accurate Classification & OpenSSL Check)
+TLS Hybrid Key Exchange Checker v8 (Real OpenSSL Check & Fixed Run ID)
 """
 import subprocess
 import sys
@@ -12,7 +12,6 @@ import time
 from pathlib import Path
 from datetime import datetime
 
-# Accurate classification
 PQC_GROUPS = {
     "X25519MLKEM768": "Hybrid (X25519 + ML-KEM)",
     "X25519Kyber768Draft00": "Experimental (Draft)",
@@ -34,27 +33,31 @@ def check_dns(hostname):
         return False
 
 def check_openssl_support(group):
-    """Verify if local OpenSSL supports the group before blaming the server."""
-    cmd = ["openssl", "s_client", "-help"]
+    """Actually test if local OpenSSL supports the group."""
+    cmd = ["openssl", "s_client", "-groups", group, "-help"]
     try:
-        result = subprocess.run(cmd, capture_output=True, text=True)
-        # If OpenSSL doesn't support the group, it will fail with a specific error
-        return True  # We assume support; if it fails later, we distinguish the error
-    except:
+        result = subprocess.run(cmd, capture_output=True, text=True, timeout=5)
+        # If OpenSSL says "unknown group", it doesn't support it
+        return "unknown group" not in result.stderr.lower()
+    except Exception:
         return False
 
-def check_pqc_tls(hostname, port=443):
+def check_pqc_tls(hostname, port=443, run_id=None):
     print(f"[*] Testing PQC support for {hostname}:{port} using OpenSSL...")
+
+    # Use provided run_id or generate a new one
+    if not run_id:
+        run_id = str(uuid.uuid4())
 
     if not check_internet():
         return {
-            "hostname": hostname, "run_id": str(uuid.uuid4()), "timestamp": datetime.now().isoformat(),
+            "hostname": hostname, "run_id": run_id, "timestamp": datetime.now().isoformat(),
             "status": "LOCAL_NETWORK_ERROR", "pqc_supported": False, "error": "No internet."
         }
 
     if not check_dns(hostname):
         return {
-            "hostname": hostname, "run_id": str(uuid.uuid4()), "timestamp": datetime.now().isoformat(),
+            "hostname": hostname, "run_id": run_id, "timestamp": datetime.now().isoformat(),
             "status": "DNS_ERROR", "pqc_supported": False, "error": "DNS resolution failed."
         }
 
@@ -66,6 +69,11 @@ def check_pqc_tls(hostname, port=443):
     openssl_error = False
 
     for group, g_type in PQC_GROUPS.items():
+        # Check if OpenSSL supports this group before testing
+        if not check_openssl_support(group):
+            openssl_error = True
+            continue
+
         cmd = ["openssl", "s_client", "-connect", f"{hostname}:{port}", "-servername", hostname, "-groups", group, "-brief", "-tls1_3"]
         
         for attempt in range(3):
@@ -74,8 +82,6 @@ def check_pqc_tls(hostname, port=443):
                 current_output = result.stdout + result.stderr
 
                 if "CONNECTION ESTABLISHED" not in current_output:
-                    if "unknown group" in current_output.lower() or "no suitable key share" in current_output.lower():
-                        openssl_error = True
                     if attempt < 2:
                         time.sleep(1)
                         continue
@@ -116,7 +122,6 @@ def check_pqc_tls(hostname, port=443):
 
     version_match = re.search(r"Protocol version: (\S+)", output)
     cipher_match = re.search(r"Ciphersuite: (\S+)", output)
-    run_id = sys.argv[2] if len(sys.argv) > 2 else str(uuid.uuid4())
 
     return {
         "hostname": hostname, "run_id": run_id, "timestamp": datetime.now().isoformat(),
@@ -132,7 +137,8 @@ def main():
         sys.exit(1)
 
     target = sys.argv[1]
-    result = check_pqc_tls(target)
+    run_id = sys.argv[2] if len(sys.argv) > 2 else None
+    result = check_pqc_tls(target, run_id=run_id)
 
     if result:
         out_path = Path("reports/tls_scan_result.json")

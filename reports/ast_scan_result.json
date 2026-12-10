@@ -1,19 +1,19 @@
 {
-    "run_id": "final-test",
+    "run_id": "v8-final",
     "findings": [
         {
             "file": "samples/sample_app.py",
             "line": 6,
             "algorithm": "RSA",
             "usage_type": "AMBIGUOUS_USAGE",
-            "recommendation": "Manual Review: Key generation detected."
+            "recommendation": "Manual Review: Key generation detected. Determine if used for Encryption or Signing."
         },
         {
             "file": "samples/sample_app.py",
             "line": 9,
             "algorithm": "RSA",
             "usage_type": "AMBIGUOUS_USAGE",
-            "recommendation": "Manual Review: Key generation detected."
+            "recommendation": "Manual Review: Key generation detected. Determine if used for Encryption or Signing."
         },
         {
             "file": "samples/sample_app.py",
@@ -27,7 +27,7 @@
             "line": 13,
             "algorithm": "ECC",
             "usage_type": "AMBIGUOUS_USAGE",
-            "recommendation": "Manual Review: Key generation detected."
+            "recommendation": "Manual Review: Key generation detected. Determine if used for Key Exchange or Signing."
         },
         {
             "file": "samples/sample_app.py",

@@ -6,7 +6,6 @@ class CryptoVisitor(ast.NodeVisitor):
         self.findings = []
         self.current_file = ""
         self.aliases = {}
-        # var_name -> (algo_family, original_func)
         self.var_origins = {}
 
     def visit_Import(self, node):
@@ -36,9 +35,7 @@ class CryptoVisitor(ast.NodeVisitor):
                 elif re.search(r'\bec\b', lower_name) or "elliptic" in lower_name:
                     algo_family = "ECC"
                 
-                # NEW: Trace key transfers (e.g., key.public_key())
                 if not algo_family:
-                    # Check if the function is a method call on an existing key
                     parts = func_name.split('.')
                     if len(parts) > 1 and parts[0] in self.var_origins:
                         algo_family, _ = self.var_origins[parts[0]]
@@ -59,26 +56,24 @@ class CryptoVisitor(ast.NodeVisitor):
         base_var = parts[0]
         algo_family = None
         
-        # Resolve variable origins
         if base_var in self.var_origins:
             algo_family, original_func = self.var_origins[base_var]
             func_name = f"{original_func}.{'.'.join(parts[1:])}"
 
-        # Resolve alias
         root_name = func_name.split('.')[0]
         if root_name in self.aliases:
             func_name = func_name.replace(root_name, self.aliases[root_name], 1)
 
         lower_name = func_name.lower()
         
-        # Context-Aware Detection
         if re.search(r'\brsa\b', lower_name) or (algo_family == "RSA"):
             if "sign" in lower_name or "verify" in lower_name:
                 self._add_finding(node, "RSA", "Digital Signature", "Replace with ML-DSA-65")
             elif "encrypt" in lower_name or "decrypt" in lower_name:
-                self._add_finding(node, "RSA", "Encryption", "Replace with ML-KEM-768")
+                # IMPROVED RECOMMENDATION
+                self._add_finding(node, "RSA", "Encryption", "Replace with ML-KEM + AES-GCM (KEM-based encryption)")
             elif "generate" in lower_name:
-                self._add_finding(node, "RSA", "AMBIGUOUS_USAGE", "Manual Review: Key generation detected.")
+                self._add_finding(node, "RSA", "AMBIGUOUS_USAGE", "Manual Review: Key generation detected. Determine if used for Encryption or Signing.")
 
         elif re.search(r'\bec\b', lower_name) or (algo_family == "ECC"):
             if "sign" in lower_name or "verify" in lower_name:
@@ -86,7 +81,7 @@ class CryptoVisitor(ast.NodeVisitor):
             elif "exchange" in lower_name or "derive" in lower_name:
                 self._add_finding(node, "ECC", "Key Exchange", "Replace with ML-KEM-768")
             elif "generate" in lower_name:
-                self._add_finding(node, "ECC", "AMBIGUOUS_USAGE", "Manual Review: Key generation detected.")
+                self._add_finding(node, "ECC", "AMBIGUOUS_USAGE", "Manual Review: Key generation detected. Determine if used for Key Exchange or Signing.")
 
         elif "sha1" in lower_name or "sha-1" in lower_name:
             self._add_finding(node, "SHA-1", "Hashing", "Replace with SHA-256 or Argon2id (if passwords)")

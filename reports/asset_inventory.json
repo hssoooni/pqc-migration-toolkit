@@ -1,5 +1,5 @@
 {
-    "run_id": "final-test",
+    "run_id": "v8-final",
     "code_assets": [
         {
             "type": "Code",
@@ -7,7 +7,7 @@
             "line": 6,
             "algorithm": "RSA",
             "usage": "AMBIGUOUS_USAGE",
-            "recommendation": "Manual Review: Key generation detected."
+            "recommendation": "Manual Review: Key generation detected. Determine if used for Encryption or Signing."
         },
         {
             "type": "Code",
@@ -15,7 +15,7 @@
             "line": 9,
             "algorithm": "RSA",
             "usage": "AMBIGUOUS_USAGE",
-            "recommendation": "Manual Review: Key generation detected."
+            "recommendation": "Manual Review: Key generation detected. Determine if used for Encryption or Signing."
         },
         {
             "type": "Code",
@@ -31,7 +31,7 @@
             "line": 13,
             "algorithm": "ECC",
             "usage": "AMBIGUOUS_USAGE",
-            "recommendation": "Manual Review: Key generation detected."
+            "recommendation": "Manual Review: Key generation detected. Determine if used for Key Exchange or Signing."
         },
         {
             "type": "Code",
