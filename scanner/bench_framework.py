@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-PQC Benchmark Framework v5 (Final - RSA/ECDSA Fix)
+PQC Benchmark Framework v6 (with Environment Documentation)
 """
 import time
 import statistics
@@ -19,7 +19,9 @@ def get_environment_info():
         "python_version": sys.version,
         "cryptography_version": cryptography.__version__,
         "platform": platform.platform(),
-        "processor": platform.processor()
+        "processor": platform.processor(),
+        "iterations": ITERATIONS,
+        "timestamp": time.strftime("%Y-%m-%d %H:%M:%S")
     }
 
 def measure(operation, iterations=ITERATIONS):
@@ -43,7 +45,6 @@ def measure(operation, iterations=ITERATIONS):
     }
 
 def get_pub_key_size(key):
-    """Helper to get public key size across algorithms."""
     if hasattr(key, "public_bytes_raw"):
         return len(key.public_bytes_raw())
     else:

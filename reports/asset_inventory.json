@@ -1,5 +1,5 @@
 {
-    "run_id": "v3-final",
+    "run_id": "v3.1-final",
     "code_assets": [
         {
             "type": "Code",
@@ -7,7 +7,8 @@
             "line": 6,
             "algorithm": "RSA",
             "usage": "Unknown/Ambiguous",
-            "recommendation": "Replace with ML-KEM or ML-DSA"
+            "recommendation": "Replace with ML-KEM or ML-DSA",
+            "confidence": "Medium"
         },
         {
             "type": "Code",
@@ -15,7 +16,8 @@
             "line": 7,
             "algorithm": "SHA-1",
             "usage": "Hashing",
-            "recommendation": "Replace with SHA-256 or Argon2id"
+            "recommendation": "Replace with SHA-256 or Argon2id",
+            "confidence": "Medium"
         },
         {
             "type": "Code",
@@ -23,7 +25,8 @@
             "line": 6,
             "algorithm": "RSA",
             "usage": "AMBIGUOUS_USAGE",
-            "recommendation": "Manual Review: Key generation detected."
+            "recommendation": "Manual Review: Key generation detected.",
+            "confidence": "Low"
         },
         {
             "type": "Code",
@@ -31,7 +34,8 @@
             "line": 9,
             "algorithm": "RSA",
             "usage": "AMBIGUOUS_USAGE",
-            "recommendation": "Manual Review: Key generation detected."
+            "recommendation": "Manual Review: Key generation detected.",
+            "confidence": "Low"
         },
         {
             "type": "Code",
@@ -39,7 +43,8 @@
             "line": 10,
             "algorithm": "RSA",
             "usage": "Digital Signature",
-            "recommendation": "Replace with ML-DSA-65"
+            "recommendation": "Replace with ML-DSA-65",
+            "confidence": "High"
         },
         {
             "type": "Code",
@@ -47,7 +52,8 @@
             "line": 13,
             "algorithm": "ECC",
             "usage": "AMBIGUOUS_USAGE",
-            "recommendation": "Manual Review: Key generation detected."
+            "recommendation": "Manual Review: Key generation detected.",
+            "confidence": "Low"
         },
         {
             "type": "Code",
@@ -55,7 +61,8 @@
             "line": 16,
             "algorithm": "SHA-1",
             "usage": "Hashing",
-            "recommendation": "Replace with SHA-256 or Argon2id (if passwords)"
+            "recommendation": "Replace with SHA-256 or Argon2id (if passwords)",
+            "confidence": "High"
         }
     ],
     "network_assets": [

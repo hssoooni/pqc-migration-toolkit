@@ -3,28 +3,30 @@
         "python_version": "3.10.0 (tags/v3.10.0:b494f59, Oct  4 2021, 19:00:18) [MSC v.1929 64 bit (AMD64)]",
         "cryptography_version": "51.0.1",
         "platform": "Windows-10-10.0.26300-SP0",
-        "processor": "Intel64 Family 6 Model 170 Stepping 4, GenuineIntel"
+        "processor": "Intel64 Family 6 Model 170 Stepping 4, GenuineIntel",
+        "iterations": 100,
+        "timestamp": "2026-12-10 07:55:48"
     },
     "benchmarks": [
         {
             "algorithm": "ML-KEM-768",
             "keygen": {
-                "mean_ms": 0.1081,
-                "median_ms": 0.1073,
-                "p95_ms": 0.1124,
-                "stddev_ms": 0.0048
+                "mean_ms": 0.1077,
+                "median_ms": 0.1074,
+                "p95_ms": 0.1115,
+                "stddev_ms": 0.0015
             },
             "encap": {
-                "mean_ms": 0.0278,
-                "median_ms": 0.0276,
-                "p95_ms": 0.0284,
-                "stddev_ms": 0.0013
+                "mean_ms": 0.0279,
+                "median_ms": 0.0278,
+                "p95_ms": 0.0283,
+                "stddev_ms": 0.0005
             },
             "decap": {
-                "mean_ms": 0.0421,
-                "median_ms": 0.042,
-                "p95_ms": 0.0426,
-                "stddev_ms": 0.0006
+                "mean_ms": 0.042,
+                "median_ms": 0.0418,
+                "p95_ms": 0.0427,
+                "stddev_ms": 0.0009
             },
             "pubkey_size": 1184,
             "output_size": 1088
@@ -32,21 +34,21 @@
         {
             "algorithm": "ML-DSA-65",
             "keygen": {
-                "mean_ms": 0.0991,
-                "median_ms": 0.0904,
-                "p95_ms": 0.2079,
-                "stddev_ms": 0.0293
+                "mean_ms": 0.0955,
+                "median_ms": 0.0877,
+                "p95_ms": 0.1618,
+                "stddev_ms": 0.0265
             },
             "sign": {
-                "mean_ms": 0.2015,
-                "median_ms": 0.1573,
-                "p95_ms": 0.4411,
-                "stddev_ms": 0.1202
+                "mean_ms": 0.2168,
+                "median_ms": 0.176,
+                "p95_ms": 0.4692,
+                "stddev_ms": 0.1574
             },
             "verify": {
-                "mean_ms": 0.0596,
-                "median_ms": 0.0594,
-                "p95_ms": 0.0621,
+                "mean_ms": 0.0603,
+                "median_ms": 0.06,
+                "p95_ms": 0.0628,
                 "stddev_ms": 0.0014
             },
             "pubkey_size": 1952,
@@ -55,22 +57,22 @@
         {
             "algorithm": "RSA-2048 (Baseline)",
             "keygen": {
-                "mean_ms": 31.8137,
-                "median_ms": 24.5416,
-                "p95_ms": 75.203,
-                "stddev_ms": 20.3257
+                "mean_ms": 37.3958,
+                "median_ms": 29.3125,
+                "p95_ms": 97.5554,
+                "stddev_ms": 28.3802
             },
             "sign": {
-                "mean_ms": 0.465,
-                "median_ms": 0.4164,
-                "p95_ms": 0.5886,
-                "stddev_ms": 0.3914
+                "mean_ms": 0.4319,
+                "median_ms": 0.4174,
+                "p95_ms": 0.6453,
+                "stddev_ms": 0.0575
             },
             "verify": {
                 "mean_ms": 0.0162,
-                "median_ms": 0.0161,
-                "p95_ms": 0.0169,
-                "stddev_ms": 0.0005
+                "median_ms": 0.016,
+                "p95_ms": 0.0172,
+                "stddev_ms": 0.0008
             },
             "pubkey_size": 294,
             "output_size": 256
@@ -78,22 +80,22 @@
         {
             "algorithm": "ECDSA-P256 (Baseline)",
             "keygen": {
-                "mean_ms": 0.0116,
+                "mean_ms": 0.0119,
                 "median_ms": 0.0115,
-                "p95_ms": 0.0125,
-                "stddev_ms": 0.0005
+                "p95_ms": 0.0132,
+                "stddev_ms": 0.0009
             },
             "sign": {
-                "mean_ms": 0.0187,
-                "median_ms": 0.0185,
-                "p95_ms": 0.0203,
-                "stddev_ms": 0.001
+                "mean_ms": 0.0195,
+                "median_ms": 0.0191,
+                "p95_ms": 0.0215,
+                "stddev_ms": 0.0012
             },
             "verify": {
-                "mean_ms": 0.0494,
-                "median_ms": 0.0492,
-                "p95_ms": 0.05,
-                "stddev_ms": 0.0007
+                "mean_ms": 0.0509,
+                "median_ms": 0.0502,
+                "p95_ms": 0.0528,
+                "stddev_ms": 0.0062
             },
             "pubkey_size": 91,
             "output_size": 71

@@ -1,14 +1,14 @@
 {
-    "run_id": "v3-final",
+    "run_id": "v3.1-final",
     "plan": [
         {
             "asset": "samples/sample.java",
             "algorithm": "RSA",
             "usage": "UNKNOWN/AMBIGUOUS",
-            "risk_level": "LOW",
+            "risk_level": "NEEDS_REVIEW",
             "recommended_replacement": "Manual Review Required",
-            "priority": "P3 (Low)",
-            "migration_action": "Review at next scheduled maintenance."
+            "priority": "P3 (Manual Review)",
+            "migration_action": "Investigate manually to confirm actual cryptographic usage."
         },
         {
             "asset": "samples/sample.java",
@@ -17,25 +17,25 @@
             "risk_level": "HIGH",
             "recommended_replacement": "SHA-256 or Argon2id",
             "priority": "P1 (Critical)",
-            "migration_action": "Replace SHA-1 immediately with SHA-256 for integrity or Argon2id for passwords."
+            "migration_action": "Replace immediately."
         },
         {
             "asset": "samples/sample_app.py",
             "algorithm": "RSA",
             "usage": "AMBIGUOUS_USAGE",
-            "risk_level": "LOW",
+            "risk_level": "NEEDS_REVIEW",
             "recommended_replacement": "Manual Review Required",
-            "priority": "P3 (Low)",
-            "migration_action": "Review at next scheduled maintenance."
+            "priority": "P3 (Manual Review)",
+            "migration_action": "Investigate manually to confirm actual cryptographic usage."
         },
         {
             "asset": "samples/sample_app.py",
             "algorithm": "RSA",
             "usage": "AMBIGUOUS_USAGE",
-            "risk_level": "LOW",
+            "risk_level": "NEEDS_REVIEW",
             "recommended_replacement": "Manual Review Required",
-            "priority": "P3 (Low)",
-            "migration_action": "Review at next scheduled maintenance."
+            "priority": "P3 (Manual Review)",
+            "migration_action": "Investigate manually to confirm actual cryptographic usage."
         },
         {
             "asset": "samples/sample_app.py",
@@ -44,16 +44,16 @@
             "risk_level": "MEDIUM",
             "recommended_replacement": "ML-DSA-65",
             "priority": "P2 (High)",
-            "migration_action": "Plan migration to ML-DSA-65 within the next 12 months."
+            "migration_action": "Plan migration within 12 months."
         },
         {
             "asset": "samples/sample_app.py",
             "algorithm": "ECC",
             "usage": "AMBIGUOUS_USAGE",
-            "risk_level": "LOW",
+            "risk_level": "NEEDS_REVIEW",
             "recommended_replacement": "Manual Review Required",
-            "priority": "P3 (Low)",
-            "migration_action": "Review at next scheduled maintenance."
+            "priority": "P3 (Manual Review)",
+            "migration_action": "Investigate manually to confirm actual cryptographic usage."
         },
         {
             "asset": "samples/sample_app.py",
@@ -62,16 +62,13 @@
             "risk_level": "HIGH",
             "recommended_replacement": "SHA-256 or Argon2id",
             "priority": "P1 (Critical)",
-            "migration_action": "Replace SHA-1 immediately with SHA-256 for integrity or Argon2id for passwords."
+            "migration_action": "Replace immediately."
         },
         {
             "asset": "google.com",
-            "algorithm": "TLS Key Exchange",
-            "usage": "Key Exchange",
-            "risk_level": "LOW",
-            "recommended_replacement": "Already supports X25519MLKEM768",
             "priority": "P4 (Maintain)",
-            "migration_action": "No action needed for key exchange. Review certificate quantum-resistance separately."
+            "recommended_replacement": "Already supports X25519MLKEM768",
+            "migration_action": "No action."
         }
     ]
 }
