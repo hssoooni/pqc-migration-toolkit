@@ -58,7 +58,8 @@ elif option == "AST Code Scanner":
                 if os.path.exists(json_path):
                     st.success("Scan completed!")
                     with open(json_path, "r") as f:
-                        findings = json.load(f)
+                        data = json.load(f)
+                        findings = data.get("findings", [])
                     if findings:
                         st.dataframe(findings)
                     else:
@@ -80,7 +81,10 @@ elif option == "PQC Benchmark":
                     with open(json_path, "r") as f:
                         data = json.load(f)
                     st.success("Benchmark completed successfully!")
-                    for algo_data in data:
+                    st.subheader("Environment Information")
+                    st.json(data.get("environment", {}))
+                    
+                    for algo_data in data.get("benchmarks", []):
                         st.subheader(f"Algorithm: {algo_data['algorithm']}")
                         table_rows = []
                         for op in ["keygen", "encap", "decap", "sign", "verify"]:
@@ -108,11 +112,13 @@ elif option == "Full Assessment":
     
     if st.button("Run Full Assessment"):
         with st.spinner("Running full assessment (AST -> TLS -> Inventory -> Risk)..."):
+            import uuid
+            shared_run_id = str(uuid.uuid4())
             try:
-                # Step 1: Run AST
-                subprocess.run([sys.executable, "scanner/scan_ast.py", target_dir], capture_output=True, text=True)
-                # Step 2: Run TLS
-                subprocess.run([sys.executable, "scanner/tls_checker.py", domain], capture_output=True, text=True)
+                # Step 1: Run AST with shared_run_id
+                subprocess.run([sys.executable, "scanner/scan_ast.py", target_dir, shared_run_id], capture_output=True, text=True)
+                # Step 2: Run TLS with shared_run_id
+                subprocess.run([sys.executable, "scanner/tls_checker.py", domain, shared_run_id], capture_output=True, text=True)
                 # Step 3: Build Inventory
                 subprocess.run([sys.executable, "scanner/asset_inventory.py"], capture_output=True, text=True)
                 # Step 4: Risk Assessment
@@ -125,7 +131,6 @@ elif option == "Full Assessment":
                     
                     st.success(f"Assessment completed! Loaded {len(risk_data)} assets.")
                     
-                    # Separate code and network assets
                     code_assets = [a for a in risk_data if a.get("type") == "Code"]
                     network_assets = [a for a in risk_data if a.get("type") == "Network"]
                     

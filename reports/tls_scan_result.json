@@ -1,8 +1,11 @@
 {
     "hostname": "google.com",
+    "run_id": "test-run-1",
+    "timestamp": "2026-12-10T03:13:54.629361",
     "status": "PQC_SUPPORTED",
     "pqc_supported": true,
     "pqc_group": "X25519MLKEM768",
+    "group_type": "Standard (NIST FIPS 203)",
     "tls_version": "TLSv1.3",
     "cipher": "TLS_AES_256_GCM_SHA384"
 }

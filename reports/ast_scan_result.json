@@ -1,37 +1,40 @@
-[
-    {
-        "file": "samples/sample_app.py",
-        "line": 6,
-        "algorithm": "RSA",
-        "usage_type": "AMBIGUOUS_USAGE",
-        "recommendation": "Manual Review: Key generation detected. Determine if used for Encryption (ML-KEM) or Signing (ML-DSA)."
-    },
-    {
-        "file": "samples/sample_app.py",
-        "line": 9,
-        "algorithm": "RSA",
-        "usage_type": "AMBIGUOUS_USAGE",
-        "recommendation": "Manual Review: Key generation detected. Determine if used for Encryption (ML-KEM) or Signing (ML-DSA)."
-    },
-    {
-        "file": "samples/sample_app.py",
-        "line": 10,
-        "algorithm": "RSA",
-        "usage_type": "Digital Signature",
-        "recommendation": "Replace with ML-DSA-65"
-    },
-    {
-        "file": "samples/sample_app.py",
-        "line": 13,
-        "algorithm": "ECC",
-        "usage_type": "AMBIGUOUS_USAGE",
-        "recommendation": "Manual Review: Key generation detected. Determine if used for Key Exchange (ML-KEM) or Signing (ML-DSA)."
-    },
-    {
-        "file": "samples/sample_app.py",
-        "line": 16,
-        "algorithm": "SHA-1",
-        "usage_type": "Hashing",
-        "recommendation": "Replace with SHA-256 or Argon2id (if passwords)"
-    }
-]
+{
+    "run_id": "test-run-id-123",
+    "findings": [
+        {
+            "file": "samples/sample_app.py",
+            "line": 6,
+            "algorithm": "RSA",
+            "usage_type": "AMBIGUOUS_USAGE",
+            "recommendation": "Manual Review: Determine if used for Encryption (ML-KEM) or Signing (ML-DSA)."
+        },
+        {
+            "file": "samples/sample_app.py",
+            "line": 9,
+            "algorithm": "RSA",
+            "usage_type": "AMBIGUOUS_USAGE",
+            "recommendation": "Manual Review: Determine if used for Encryption (ML-KEM) or Signing (ML-DSA)."
+        },
+        {
+            "file": "samples/sample_app.py",
+            "line": 10,
+            "algorithm": "RSA",
+            "usage_type": "Digital Signature",
+            "recommendation": "Replace with ML-DSA-65"
+        },
+        {
+            "file": "samples/sample_app.py",
+            "line": 13,
+            "algorithm": "ECC",
+            "usage_type": "AMBIGUOUS_USAGE",
+            "recommendation": "Manual Review: Determine if used for Key Exchange (ML-KEM) or Signing (ML-DSA)."
+        },
+        {
+            "file": "samples/sample_app.py",
+            "line": 16,
+            "algorithm": "SHA-1",
+            "usage_type": "Hashing",
+            "recommendation": "Replace with SHA-256 or Argon2id (if passwords)"
+        }
+    ]
+}

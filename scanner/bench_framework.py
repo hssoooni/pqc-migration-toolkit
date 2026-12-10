@@ -1,24 +1,38 @@
 #!/usr/bin/env python3
 """
-PQC Benchmark Framework
-Runs cryptographic operations multiple times and calculates statistics (Mean, Median, P95, StdDev).
+PQC Benchmark Framework v2 (with Warm-up and Validation)
+Runs cryptographic operations multiple times, validates correctness, and records environment specs.
 """
 import time
 import statistics
 import json
+import platform
+import sys
 from pathlib import Path
 from cryptography.hazmat.primitives.asymmetric import mlkem, mldsa
+import cryptography
 
-ITERATIONS = 100  # Number of times to repeat each operation
+ITERATIONS = 100
+
+def get_environment_info():
+    return {
+        "python_version": sys.version,
+        "cryptography_version": cryptography.__version__,
+        "platform": platform.platform(),
+        "processor": platform.processor()
+    }
 
 def measure(operation, iterations=ITERATIONS):
-    """Runs an operation multiple times and returns statistics in milliseconds."""
+    """Runs an operation multiple times with warm-up and returns statistics."""
+    # Warm-up (1 run without measuring)
+    operation()
+    
     times = []
     for _ in range(iterations):
         start = time.perf_counter()
         result = operation()
         end = time.perf_counter()
-        times.append((end - start) * 1000)  # Convert to ms
+        times.append((end - start) * 1000)
 
     return {
         "mean_ms": round(statistics.mean(times), 4),
@@ -31,17 +45,22 @@ def measure(operation, iterations=ITERATIONS):
 def benchmark_mlkem_768():
     print("--- Benchmarking ML-KEM-768 (100 iterations) ---")
     
-    # Key Generation
     keygen_stats = measure(lambda: mlkem.MLKEM768PrivateKey.generate())
     private_key = keygen_stats["raw_result"]
     public_key = private_key.public_key()
 
-    # Encapsulation
     encap_stats = measure(lambda: public_key.encapsulate())
     shared_secret, ciphertext = encap_stats["raw_result"]
 
-    # Decapsulation
     decap_stats = measure(lambda: private_key.decapsulate(ciphertext))
+    
+    # Validation: Ensure decapsulation recovers the same secret
+    recovered_secret = private_key.decapsulate(ciphertext)
+    if recovered_secret != shared_secret:
+        print("[!] ERROR: Shared secret mismatch after decapsulation!")
+        sys.exit(1)
+    else:
+        print("[+] Validation: Shared secret recovered successfully.")
 
     return {
         "algorithm": "ML-KEM-768",
@@ -65,6 +84,14 @@ def benchmark_mldsa_65():
     signature = sign_stats["raw_result"]
 
     verify_stats = measure(lambda: public_key.verify(signature, message))
+    
+    # Validation: Ensure verification passes
+    try:
+        public_key.verify(signature, message)
+        print("[+] Validation: Signature verified successfully.")
+    except Exception:
+        print("[!] ERROR: Signature verification failed!")
+        sys.exit(1)
 
     return {
         "algorithm": "ML-DSA-65",
@@ -76,9 +103,13 @@ def benchmark_mldsa_65():
     }
 
 def main():
-    results = []
-    results.append(benchmark_mlkem_768())
-    results.append(benchmark_mldsa_65())
+    results = {
+        "environment": get_environment_info(),
+        "benchmarks": []
+    }
+    
+    results["benchmarks"].append(benchmark_mlkem_768())
+    results["benchmarks"].append(benchmark_mldsa_65())
 
     out_path = Path("reports/bench_framework_result.json")
     out_path.parent.mkdir(parents=True, exist_ok=True)

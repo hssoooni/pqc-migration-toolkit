@@ -1,56 +1,56 @@
 #!/usr/bin/env python3
 """
-Cryptographic Asset Inventory (with Freshness Check)
-Aggregates findings from AST and TLS, and warns if data is stale.
+Cryptographic Asset Inventory (with Run ID check)
 """
 import json
 import os
+import sys
 from pathlib import Path
-from datetime import datetime, timedelta
 
-def load_json(filepath, max_age_minutes=5):
+def load_json(filepath):
     if not os.path.exists(filepath):
-        return []
-    try:
-        mtime = os.path.getmtime(filepath)
-        file_time = datetime.fromtimestamp(mtime)
-        if datetime.now() - file_time > timedelta(minutes=max_age_minutes):
-            print(f"[!] Warning: {filepath} is older than {max_age_minutes} minutes. It may be stale.")
-    except Exception:
-        pass
+        return None
     with open(filepath, "r") as f:
         return json.load(f)
 
 def build_inventory():
     print("[*] Building Cryptographic Asset Inventory...")
-    ast_findings = load_json("reports/ast_scan_result.json")
-    tls_findings = load_json("reports/tls_scan_result.json")
     
-    inventory = {
-        "code_assets": [],
-        "network_assets": []
-    }
+    ast_data = load_json("reports/ast_scan_result.json")
+    tls_data = load_json("reports/tls_scan_result.json")
     
-    for finding in ast_findings:
-        asset = {
+    if not ast_data or not tls_data:
+        print("[!] Missing scan results. Run AST and TLS scans first.")
+        return False
+        
+    ast_run_id = ast_data.get("run_id") if isinstance(ast_data, dict) else None
+    tls_run_id = tls_data.get("run_id") if isinstance(tls_data, dict) else None
+    
+    if ast_run_id != tls_run_id:
+        print("[!] Run ID mismatch. Scans were performed at different times. Please re-run Full Assessment.")
+        return False
+        
+    inventory = {"code_assets": [], "network_assets": []}
+    
+    for finding in ast_data.get("findings", []):
+        inventory["code_assets"].append({
             "type": "Code",
             "file": finding.get("file"),
             "line": finding.get("line"),
             "algorithm": finding.get("algorithm"),
             "usage": finding.get("usage_type"),
             "recommendation": finding.get("recommendation")
-        }
-        inventory["code_assets"].append(asset)
+        })
         
-    if tls_findings and isinstance(tls_findings, dict) and "hostname" in tls_findings:
-        asset = {
+    if isinstance(tls_data, dict) and "hostname" in tls_data:
+        inventory["network_assets"].append({
             "type": "Network",
-            "hostname": tls_findings.get("hostname"),
-            "pqc_supported": tls_findings.get("pqc_supported"),
-            "pqc_group": tls_findings.get("pqc_group"),
-            "tls_version": tls_findings.get("tls_version")
-        }
-        inventory["network_assets"].append(asset)
+            "hostname": tls_data.get("hostname"),
+            "pqc_supported": tls_data.get("pqc_supported"),
+            "pqc_group": tls_data.get("pqc_group"),
+            "group_type": tls_data.get("group_type"),
+            "tls_version": tls_data.get("tls_version")
+        })
 
     out_path = Path("reports/asset_inventory.json")
     out_path.parent.mkdir(parents=True, exist_ok=True)
@@ -58,8 +58,9 @@ def build_inventory():
         json.dump(inventory, f, indent=4)
         
     print(f"[+] Inventory saved to {out_path}")
-    print(f"    - Code Assets: {len(inventory['code_assets'])}")
-    print(f"    - Network Assets: {len(inventory['network_assets'])}")
+    return True
 
 if __name__ == "__main__":
-    build_inventory()
+    success = build_inventory()
+    if not success:
+        sys.exit(1)

@@ -6,7 +6,7 @@
             "line": 6,
             "algorithm": "RSA",
             "usage": "AMBIGUOUS_USAGE",
-            "recommendation": "Manual Review: Key generation detected. Determine if used for Encryption (ML-KEM) or Signing (ML-DSA)."
+            "recommendation": "Manual Review: Determine if used for Encryption (ML-KEM) or Signing (ML-DSA)."
         },
         {
             "type": "Code",
@@ -14,7 +14,7 @@
             "line": 9,
             "algorithm": "RSA",
             "usage": "AMBIGUOUS_USAGE",
-            "recommendation": "Manual Review: Key generation detected. Determine if used for Encryption (ML-KEM) or Signing (ML-DSA)."
+            "recommendation": "Manual Review: Determine if used for Encryption (ML-KEM) or Signing (ML-DSA)."
         },
         {
             "type": "Code",
@@ -30,7 +30,7 @@
             "line": 13,
             "algorithm": "ECC",
             "usage": "AMBIGUOUS_USAGE",
-            "recommendation": "Manual Review: Key generation detected. Determine if used for Key Exchange (ML-KEM) or Signing (ML-DSA)."
+            "recommendation": "Manual Review: Determine if used for Key Exchange (ML-KEM) or Signing (ML-DSA)."
         },
         {
             "type": "Code",
@@ -47,6 +47,7 @@
             "hostname": "google.com",
             "pqc_supported": true,
             "pqc_group": "X25519MLKEM768",
+            "group_type": "Standard (NIST FIPS 203)",
             "tls_version": "TLSv1.3"
         }
     ]

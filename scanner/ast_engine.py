@@ -1,11 +1,11 @@
 import ast
+import re
 
 class CryptoVisitor(ast.NodeVisitor):
     def __init__(self):
         self.findings = []
         self.current_file = ""
         self.aliases = {}
-        # Track variable origins: var_name -> (algorithm_family, function_name)
         self.var_origins = {}
 
     def visit_Import(self, node):
@@ -30,9 +30,10 @@ class CryptoVisitor(ast.NodeVisitor):
                 
                 lower_name = func_name.lower()
                 algo_family = None
-                if "rsa" in lower_name:
+                # Exact match for RSA and ECC modules
+                if re.search(r'\brsa\b', lower_name):
                     algo_family = "RSA"
-                elif "ec" in lower_name or "elliptic" in lower_name:
+                elif re.search(r'\bec\b', lower_name) or "elliptic" in lower_name:
                     algo_family = "ECC"
                 
                 if algo_family:
@@ -65,23 +66,22 @@ class CryptoVisitor(ast.NodeVisitor):
 
         lower_name = func_name.lower()
         
-        # Context-Aware Detection
-        if "rsa" in lower_name or (algo_family == "RSA"):
+        # Context-Aware Detection with Exact Matching
+        if re.search(r'\brsa\b', lower_name) or (algo_family == "RSA"):
             if "sign" in lower_name or "verify" in lower_name:
                 self._add_finding(node, "RSA", "Digital Signature", "Replace with ML-DSA-65")
             elif "encrypt" in lower_name or "decrypt" in lower_name:
                 self._add_finding(node, "RSA", "Encryption", "Replace with ML-KEM-768")
             elif "generate" in lower_name:
-                # If we are just generating, we don't know the purpose yet
-                self._add_finding(node, "RSA", "AMBIGUOUS_USAGE", "Manual Review: Key generation detected. Determine if used for Encryption (ML-KEM) or Signing (ML-DSA).")
+                self._add_finding(node, "RSA", "AMBIGUOUS_USAGE", "Manual Review: Determine if used for Encryption (ML-KEM) or Signing (ML-DSA).")
 
-        elif "ec" in lower_name or "elliptic" in lower_name or (algo_family == "ECC"):
+        elif re.search(r'\bec\b', lower_name) or (algo_family == "ECC"):
             if "sign" in lower_name or "verify" in lower_name:
                 self._add_finding(node, "ECC", "Digital Signature", "Replace with ML-DSA-65")
             elif "exchange" in lower_name or "derive" in lower_name:
                 self._add_finding(node, "ECC", "Key Exchange", "Replace with ML-KEM-768")
             elif "generate" in lower_name:
-                self._add_finding(node, "ECC", "AMBIGUOUS_USAGE", "Manual Review: Key generation detected. Determine if used for Key Exchange (ML-KEM) or Signing (ML-DSA).")
+                self._add_finding(node, "ECC", "AMBIGUOUS_USAGE", "Manual Review: Determine if used for Key Exchange (ML-KEM) or Signing (ML-DSA).")
 
         elif "sha1" in lower_name or "sha-1" in lower_name:
             self._add_finding(node, "SHA-1", "Hashing", "Replace with SHA-256 or Argon2id (if passwords)")
@@ -99,11 +99,9 @@ class CryptoVisitor(ast.NodeVisitor):
         return None
 
     def _add_finding(self, node, algo, usage_type, recommendation):
-        # Avoid duplicate findings on the same line for the same algorithm
         for f in self.findings:
             if f['line'] == node.lineno and f['algorithm'] == algo and f['usage_type'] == usage_type:
                 return
-                
         self.findings.append({
             "file": self.current_file,
             "line": node.lineno,
