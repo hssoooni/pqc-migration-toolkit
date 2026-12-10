@@ -1,0 +1,59 @@
+{
+    "run_id": "v2-final",
+    "plan": [
+        {
+            "asset": "samples/sample_app.py",
+            "algorithm": "RSA",
+            "usage": "AMBIGUOUS_USAGE",
+            "risk_level": "MEDIUM",
+            "recommended_replacement": "Manual Review Required",
+            "priority": "P3 (Low)",
+            "migration_action": "Review at next scheduled maintenance."
+        },
+        {
+            "asset": "samples/sample_app.py",
+            "algorithm": "RSA",
+            "usage": "AMBIGUOUS_USAGE",
+            "risk_level": "MEDIUM",
+            "recommended_replacement": "Manual Review Required",
+            "priority": "P3 (Low)",
+            "migration_action": "Review at next scheduled maintenance."
+        },
+        {
+            "asset": "samples/sample_app.py",
+            "algorithm": "RSA",
+            "usage": "DIGITAL SIGNATURE",
+            "risk_level": "MEDIUM",
+            "recommended_replacement": "ML-DSA-65",
+            "priority": "P2 (High)",
+            "migration_action": "Plan migration to ML-DSA-65 within the next 12 months."
+        },
+        {
+            "asset": "samples/sample_app.py",
+            "algorithm": "ECC",
+            "usage": "AMBIGUOUS_USAGE",
+            "risk_level": "MEDIUM",
+            "recommended_replacement": "Manual Review Required",
+            "priority": "P3 (Low)",
+            "migration_action": "Review at next scheduled maintenance."
+        },
+        {
+            "asset": "samples/sample_app.py",
+            "algorithm": "SHA-1",
+            "usage": "HASHING",
+            "risk_level": "HIGH",
+            "recommended_replacement": "SHA-256 or Argon2id",
+            "priority": "P1 (Critical)",
+            "migration_action": "Replace SHA-1 immediately with SHA-256 for integrity or Argon2id for passwords."
+        },
+        {
+            "asset": "google.com",
+            "algorithm": "",
+            "usage": "",
+            "risk_level": "LOW",
+            "recommended_replacement": "Manual Review Required",
+            "priority": "P3 (Low)",
+            "migration_action": "Review at next scheduled maintenance."
+        }
+    ]
+}

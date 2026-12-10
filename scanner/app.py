@@ -8,10 +8,16 @@ import time
 st.set_page_config(page_title="PQC Migration Toolkit", page_icon="🛡️", layout="wide")
 
 st.title("🛡️ Post-Quantum Cryptography Migration Toolkit")
-st.markdown("Assess cryptographic assets, scan for classical algorithms, and test PQC readiness.")
+st.markdown("Assess cryptographic assets, scan for classical algorithms, test PQC readiness, and plan migration.")
 
 st.sidebar.header("Navigation")
-option = st.sidebar.radio("Choose a tool:", ["TLS PQC Checker", "AST Code Scanner", "PQC Benchmark", "Full Assessment"])
+option = st.sidebar.radio("Choose a tool:", [
+    "TLS PQC Checker", 
+    "AST Code Scanner", 
+    "PQC Benchmark", 
+    "Full Assessment", 
+    "Migration Plan"
+])
 
 # --- Tool 1: TLS PQC Checker ---
 if option == "TLS PQC Checker":
@@ -186,5 +192,33 @@ elif option == "Full Assessment":
                     st.plotly_chart(fig, use_container_width=True)
                 else:
                     st.error("Risk assessment file not found.")
+            except Exception as e:
+                st.error(f"Error: {e}")
+
+# --- Tool 5: Migration Plan ---
+elif option == "Migration Plan":
+    st.header("PQC Migration Plan")
+    st.write("Generate a concrete migration plan based on the latest risk assessment.")
+    
+    if st.button("Generate Migration Plan"):
+        with st.spinner("Generating plan..."):
+            try:
+                res = subprocess.run([sys.executable, "scanner/migration_planner.py"], capture_output=True, text=True)
+                if res.returncode != 0:
+                    st.error("Failed to generate plan.")
+                    st.text(res.stderr)
+                else:
+                    plan_path = "reports/migration_plan.json"
+                    if os.path.exists(plan_path):
+                        with open(plan_path, "r") as f:
+                            data = json.load(f)
+                        
+                        st.success("Migration Plan Generated!")
+                        
+                        plan_data = data.get("plan", [])
+                        if plan_data:
+                            st.dataframe(plan_data)
+                        else:
+                            st.info("No assets found to plan.")
             except Exception as e:
                 st.error(f"Error: {e}")
