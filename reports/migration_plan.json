@@ -1,11 +1,29 @@
 {
-    "run_id": "v2-final",
+    "run_id": "v3-final",
     "plan": [
+        {
+            "asset": "samples/sample.java",
+            "algorithm": "RSA",
+            "usage": "UNKNOWN/AMBIGUOUS",
+            "risk_level": "LOW",
+            "recommended_replacement": "Manual Review Required",
+            "priority": "P3 (Low)",
+            "migration_action": "Review at next scheduled maintenance."
+        },
+        {
+            "asset": "samples/sample.java",
+            "algorithm": "SHA-1",
+            "usage": "HASHING",
+            "risk_level": "HIGH",
+            "recommended_replacement": "SHA-256 or Argon2id",
+            "priority": "P1 (Critical)",
+            "migration_action": "Replace SHA-1 immediately with SHA-256 for integrity or Argon2id for passwords."
+        },
         {
             "asset": "samples/sample_app.py",
             "algorithm": "RSA",
             "usage": "AMBIGUOUS_USAGE",
-            "risk_level": "MEDIUM",
+            "risk_level": "LOW",
             "recommended_replacement": "Manual Review Required",
             "priority": "P3 (Low)",
             "migration_action": "Review at next scheduled maintenance."
@@ -14,7 +32,7 @@
             "asset": "samples/sample_app.py",
             "algorithm": "RSA",
             "usage": "AMBIGUOUS_USAGE",
-            "risk_level": "MEDIUM",
+            "risk_level": "LOW",
             "recommended_replacement": "Manual Review Required",
             "priority": "P3 (Low)",
             "migration_action": "Review at next scheduled maintenance."
@@ -32,7 +50,7 @@
             "asset": "samples/sample_app.py",
             "algorithm": "ECC",
             "usage": "AMBIGUOUS_USAGE",
-            "risk_level": "MEDIUM",
+            "risk_level": "LOW",
             "recommended_replacement": "Manual Review Required",
             "priority": "P3 (Low)",
             "migration_action": "Review at next scheduled maintenance."
@@ -48,12 +66,12 @@
         },
         {
             "asset": "google.com",
-            "algorithm": "",
-            "usage": "",
+            "algorithm": "TLS Key Exchange",
+            "usage": "Key Exchange",
             "risk_level": "LOW",
-            "recommended_replacement": "Manual Review Required",
-            "priority": "P3 (Low)",
-            "migration_action": "Review at next scheduled maintenance."
+            "recommended_replacement": "Already supports X25519MLKEM768",
+            "priority": "P4 (Maintain)",
+            "migration_action": "No action needed for key exchange. Review certificate quantum-resistance separately."
         }
     ]
 }

@@ -1,40 +1,62 @@
 {
-    "run_id": "v2-final",
+    "run_id": "v3-final",
     "findings": [
+        {
+            "file": "samples/sample.java",
+            "line": 6,
+            "algorithm": "RSA",
+            "usage_type": "Unknown/Ambiguous",
+            "recommendation": "Replace with ML-KEM or ML-DSA",
+            "confidence": "Medium"
+        },
+        {
+            "file": "samples/sample.java",
+            "line": 7,
+            "algorithm": "SHA-1",
+            "usage_type": "Hashing",
+            "recommendation": "Replace with SHA-256 or Argon2id",
+            "confidence": "Medium"
+        },
         {
             "file": "samples/sample_app.py",
             "line": 6,
             "algorithm": "RSA",
             "usage_type": "AMBIGUOUS_USAGE",
-            "recommendation": "Manual Review: Key generation detected."
+            "recommendation": "Manual Review: Key generation detected.",
+            "confidence": "Low"
         },
         {
             "file": "samples/sample_app.py",
             "line": 9,
             "algorithm": "RSA",
             "usage_type": "AMBIGUOUS_USAGE",
-            "recommendation": "Manual Review: Key generation detected."
+            "recommendation": "Manual Review: Key generation detected.",
+            "confidence": "Low"
         },
         {
             "file": "samples/sample_app.py",
             "line": 10,
             "algorithm": "RSA",
             "usage_type": "Digital Signature",
-            "recommendation": "Replace with ML-DSA-65"
+            "recommendation": "Replace with ML-DSA-65",
+            "confidence": "High"
         },
         {
             "file": "samples/sample_app.py",
             "line": 13,
             "algorithm": "ECC",
             "usage_type": "AMBIGUOUS_USAGE",
-            "recommendation": "Manual Review: Key generation detected."
+            "recommendation": "Manual Review: Key generation detected.",
+            "confidence": "Low"
         },
         {
             "file": "samples/sample_app.py",
             "line": 16,
             "algorithm": "SHA-1",
             "usage_type": "Hashing",
-            "recommendation": "Replace with SHA-256 or Argon2id (if passwords)"
+            "recommendation": "Replace with SHA-256 or Argon2id (if passwords)",
+            "confidence": "High"
         }
-    ]
+    ],
+    "errors": []
 }

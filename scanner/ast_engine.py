@@ -72,7 +72,6 @@ class CryptoVisitor(ast.NodeVisitor):
 
         lower_name = func_name.lower()
         
-        # Check for ECDH/ECDSA in arguments (e.g., key.exchange(ec.ECDH()))
         is_ecdh_call = False
         is_ecdsa_call = False
         for arg in node.args:
@@ -84,36 +83,33 @@ class CryptoVisitor(ast.NodeVisitor):
                     if "ecdsa" in arg_name.lower():
                         is_ecdsa_call = True
 
-        # RSA / ECC Detection
         if re.search(r'\brsa\b', lower_name) or (algo_family == "RSA"):
             if "sign" in lower_name or "verify" in lower_name:
-                self._add_finding(node, "RSA", "Digital Signature", "Replace with ML-DSA-65")
+                self._add_finding(node, "RSA", "Digital Signature", "Replace with ML-DSA-65", "High")
             elif "encrypt" in lower_name or "decrypt" in lower_name:
-                self._add_finding(node, "RSA", "Encryption", "Replace with ML-KEM + AES-GCM")
+                self._add_finding(node, "RSA", "Encryption", "Replace with ML-KEM + AES-GCM", "High")
             elif "generate" in lower_name:
-                self._add_finding(node, "RSA", "AMBIGUOUS_USAGE", "Manual Review: Key generation detected.")
+                self._add_finding(node, "RSA", "AMBIGUOUS_USAGE", "Manual Review: Key generation detected.", "Low")
 
         elif re.search(r'\bec\b', lower_name) or (algo_family == "ECC"):
             if "sign" in lower_name or "verify" in lower_name or is_ecdsa_call:
-                self._add_finding(node, "ECDSA", "Digital Signature", "Replace with ML-DSA-65")
+                self._add_finding(node, "ECDSA", "Digital Signature", "Replace with ML-DSA-65", "High")
             elif "exchange" in lower_name or "derive" in lower_name or is_ecdh_call:
-                self._add_finding(node, "ECDH", "Key Exchange", "Replace with X25519MLKEM768 (Hybrid)")
+                self._add_finding(node, "ECDH", "Key Exchange", "Replace with X25519MLKEM768 (Hybrid)", "High")
             elif "generate" in lower_name:
-                self._add_finding(node, "ECC", "AMBIGUOUS_USAGE", "Manual Review: Key generation detected.")
+                self._add_finding(node, "ECC", "AMBIGUOUS_USAGE", "Manual Review: Key generation detected.", "Low")
 
-        # Modern Key Exchange Detection
         elif "x25519" in lower_name or "x448" in lower_name or (algo_family == "X25519/X448"):
-            self._add_finding(node, "X25519/X448", "Key Exchange", "Replace with X25519MLKEM768 (Hybrid)")
+            self._add_finding(node, "X25519/X448", "Key Exchange", "Replace with X25519MLKEM768 (Hybrid)", "High")
 
         elif "ecdh" in lower_name or (algo_family == "ECDH"):
-            self._add_finding(node, "ECDH", "Key Exchange", "Replace with X25519MLKEM768 (Hybrid)")
+            self._add_finding(node, "ECDH", "Key Exchange", "Replace with X25519MLKEM768 (Hybrid)", "High")
 
         elif "ecdsa" in lower_name or (algo_family == "ECDSA"):
-            self._add_finding(node, "ECDSA", "Digital Signature", "Replace with ML-DSA-65")
+            self._add_finding(node, "ECDSA", "Digital Signature", "Replace with ML-DSA-65", "High")
 
-        # SHA-1 Detection
         elif "sha1" in lower_name or "sha-1" in lower_name:
-            self._add_finding(node, "SHA-1", "Hashing", "Replace with SHA-256 or Argon2id (if passwords)")
+            self._add_finding(node, "SHA-1", "Hashing", "Replace with SHA-256 or Argon2id (if passwords)", "High")
 
         self.generic_visit(node)
 
@@ -127,7 +123,7 @@ class CryptoVisitor(ast.NodeVisitor):
             return node.attr
         return None
 
-    def _add_finding(self, node, algo, usage_type, recommendation):
+    def _add_finding(self, node, algo, usage_type, recommendation, confidence):
         for f in self.findings:
             if f['line'] == node.lineno and f['algorithm'] == algo and f['usage_type'] == usage_type:
                 return
@@ -136,5 +132,6 @@ class CryptoVisitor(ast.NodeVisitor):
             "line": node.lineno,
             "algorithm": algo,
             "usage_type": usage_type,
-            "recommendation": recommendation
+            "recommendation": recommendation,
+            "confidence": confidence
         })

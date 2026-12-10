@@ -1,6 +1,22 @@
 {
-    "run_id": "v2-final",
+    "run_id": "v3-final",
     "code_assets": [
+        {
+            "type": "Code",
+            "file": "samples/sample.java",
+            "line": 6,
+            "algorithm": "RSA",
+            "usage": "Unknown/Ambiguous",
+            "recommendation": "Replace with ML-KEM or ML-DSA"
+        },
+        {
+            "type": "Code",
+            "file": "samples/sample.java",
+            "line": 7,
+            "algorithm": "SHA-1",
+            "usage": "Hashing",
+            "recommendation": "Replace with SHA-256 or Argon2id"
+        },
         {
             "type": "Code",
             "file": "samples/sample_app.py",

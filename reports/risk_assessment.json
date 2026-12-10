@@ -1,6 +1,28 @@
 {
-    "run_id": "v2-final",
+    "run_id": "v3-final",
     "assets": [
+        {
+            "type": "Code",
+            "file": "samples/sample.java",
+            "line": 6,
+            "algorithm": "RSA",
+            "usage": "Unknown/Ambiguous",
+            "recommendation": "Replace with ML-KEM or ML-DSA",
+            "risk_level": "LOW",
+            "risk_reason": "No immediate action required.",
+            "run_id": "v3-final"
+        },
+        {
+            "type": "Code",
+            "file": "samples/sample.java",
+            "line": 7,
+            "algorithm": "SHA-1",
+            "usage": "Hashing",
+            "recommendation": "Replace with SHA-256 or Argon2id",
+            "risk_level": "HIGH",
+            "risk_reason": "SHA-1 is classically broken. Replace immediately.",
+            "run_id": "v3-final"
+        },
         {
             "type": "Code",
             "file": "samples/sample_app.py",
@@ -8,9 +30,9 @@
             "algorithm": "RSA",
             "usage": "AMBIGUOUS_USAGE",
             "recommendation": "Manual Review: Key generation detected.",
-            "risk_level": "MEDIUM",
-            "risk_reason": "Ambiguous usage. Manual review required.",
-            "run_id": "v2-final"
+            "risk_level": "LOW",
+            "risk_reason": "No immediate action required.",
+            "run_id": "v3-final"
         },
         {
             "type": "Code",
@@ -19,9 +41,9 @@
             "algorithm": "RSA",
             "usage": "AMBIGUOUS_USAGE",
             "recommendation": "Manual Review: Key generation detected.",
-            "risk_level": "MEDIUM",
-            "risk_reason": "Ambiguous usage. Manual review required.",
-            "run_id": "v2-final"
+            "risk_level": "LOW",
+            "risk_reason": "No immediate action required.",
+            "run_id": "v3-final"
         },
         {
             "type": "Code",
@@ -32,7 +54,7 @@
             "recommendation": "Replace with ML-DSA-65",
             "risk_level": "MEDIUM",
             "risk_reason": "Vulnerable to future quantum forgery (Signatures).",
-            "run_id": "v2-final"
+            "run_id": "v3-final"
         },
         {
             "type": "Code",
@@ -41,9 +63,9 @@
             "algorithm": "ECC",
             "usage": "AMBIGUOUS_USAGE",
             "recommendation": "Manual Review: Key generation detected.",
-            "risk_level": "MEDIUM",
-            "risk_reason": "Ambiguous usage. Manual review required.",
-            "run_id": "v2-final"
+            "risk_level": "LOW",
+            "risk_reason": "No immediate action required.",
+            "run_id": "v3-final"
         },
         {
             "type": "Code",
@@ -54,7 +76,7 @@
             "recommendation": "Replace with SHA-256 or Argon2id (if passwords)",
             "risk_level": "HIGH",
             "risk_reason": "SHA-1 is classically broken. Replace immediately.",
-            "run_id": "v2-final"
+            "run_id": "v3-final"
         },
         {
             "type": "Network",
@@ -66,7 +88,7 @@
             "status": "PQC_SUPPORTED",
             "risk_level": "LOW",
             "risk_reason": "Server supports PQC Hybrid Key Exchange. Note: This does NOT guarantee the server's digital certificate is quantum-resistant.",
-            "run_id": "v2-final"
+            "run_id": "v3-final"
         }
     ]
 }

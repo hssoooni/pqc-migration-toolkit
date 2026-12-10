@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-PQC Risk Assessment Engine v6 (No Duplicates, HNDL Context, Signature vs Key Exchange)
+PQC Risk Assessment Engine v8 (Confidence-Aware & Context-Aware)
 """
 import json
 from pathlib import Path
@@ -8,14 +8,15 @@ from pathlib import Path
 def calculate_code_risk(asset):
     algo = asset.get("algorithm", "").upper()
     usage = asset.get("usage", "").upper()
+    confidence = asset.get("confidence", "High")
     
-    # HNDL Risk Context
     hndl_context = ""
     if "ENCRYPTION" in usage or "KEY EXCHANGE" in usage:
         hndl_context = " (Vulnerable to Harvest Now, Decrypt Later attacks)"
         
-    if "AMBIGUOUS" in usage:
-        return "MEDIUM", "Ambiguous usage. Manual review required."
+    # If confidence is Low, we don't give a HIGH risk immediately
+    if confidence == "Low":
+        return "MEDIUM", "Ambiguous or low-confidence finding. Manual review required."
 
     if "RSA" in algo or "ECC" in algo or "ECDH" in algo or "X25519" in algo:
         if "ENCRYPTION" in usage or "KEY EXCHANGE" in usage:
@@ -32,7 +33,6 @@ def calculate_network_risk(asset):
     status = asset.get("status", "UNKNOWN").upper()
     
     if status == "PQC_SUPPORTED":
-        # Important: Supporting hybrid key exchange does not mean the certificate is quantum-safe.
         return "LOW", "Server supports PQC Hybrid Key Exchange. Note: This does NOT guarantee the server's digital certificate is quantum-resistant."
     elif status == "PQC_NOT_SUPPORTED" or status == "PQC_NOT_NEGOTIATED":
         return "HIGH", "Server does not negotiate PQC Hybrid Key Exchange."
@@ -40,7 +40,7 @@ def calculate_network_risk(asset):
         return "UNKNOWN", f"Scan failed ({status}). Risk cannot be determined."
 
 def assess_risks():
-    print("[*] Running PQC Risk Assessment v6...")
+    print("[*] Running PQC Risk Assessment v8...")
     
     inventory_path = Path("reports/asset_inventory.json")
     if not inventory_path.exists():
@@ -52,15 +52,12 @@ def assess_risks():
     
     run_id = inventory.get("run_id", "unknown")
     assessed = []
-    
-    # Deduplicate Code Assets by (file, line, algorithm)
     seen_code_assets = set()
     
     for asset in inventory.get("code_assets", []):
-        # Create a unique key for deduplication
         asset_key = (asset.get("file"), asset.get("line"), asset.get("algorithm"))
         if asset_key in seen_code_assets:
-            continue  # Skip duplicate
+            continue
         seen_code_assets.add(asset_key)
         
         risk_level, reason = calculate_code_risk(asset)
