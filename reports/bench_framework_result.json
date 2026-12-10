@@ -9,22 +9,22 @@
         {
             "algorithm": "ML-KEM-768",
             "keygen": {
-                "mean_ms": 0.1111,
-                "median_ms": 0.1067,
-                "p95_ms": 0.1466,
-                "stddev_ms": 0.0182
+                "mean_ms": 0.2403,
+                "median_ms": 0.244,
+                "p95_ms": 0.32,
+                "stddev_ms": 0.043
             },
             "encap": {
-                "mean_ms": 0.0268,
-                "median_ms": 0.0264,
-                "p95_ms": 0.0291,
-                "stddev_ms": 0.0009
+                "mean_ms": 0.0721,
+                "median_ms": 0.0719,
+                "p95_ms": 0.0745,
+                "stddev_ms": 0.0022
             },
             "decap": {
-                "mean_ms": 0.0404,
-                "median_ms": 0.0401,
-                "p95_ms": 0.0427,
-                "stddev_ms": 0.0007
+                "mean_ms": 0.1004,
+                "median_ms": 0.1092,
+                "p95_ms": 0.1175,
+                "stddev_ms": 0.0195
             },
             "pubkey_size": 1184,
             "ciphertext_size": 1088,
@@ -33,22 +33,22 @@
         {
             "algorithm": "ML-DSA-65",
             "keygen": {
-                "mean_ms": 0.0982,
-                "median_ms": 0.0914,
-                "p95_ms": 0.1496,
-                "stddev_ms": 0.033
+                "mean_ms": 0.1703,
+                "median_ms": 0.1646,
+                "p95_ms": 0.1908,
+                "stddev_ms": 0.0309
             },
             "sign": {
-                "mean_ms": 0.185,
-                "median_ms": 0.1535,
-                "p95_ms": 0.3796,
-                "stddev_ms": 0.1084
+                "mean_ms": 0.4023,
+                "median_ms": 0.3297,
+                "p95_ms": 0.8262,
+                "stddev_ms": 0.22
             },
             "verify": {
-                "mean_ms": 0.0595,
-                "median_ms": 0.059,
-                "p95_ms": 0.0635,
-                "stddev_ms": 0.0024
+                "mean_ms": 0.1182,
+                "median_ms": 0.1095,
+                "p95_ms": 0.1466,
+                "stddev_ms": 0.0203
             },
             "pubkey_size": 1952,
             "signature_size": 3309

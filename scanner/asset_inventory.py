@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Cryptographic Asset Inventory (with Run ID check)
+Cryptographic Asset Inventory v2 (with Run ID in output)
 """
 import json
 import os
@@ -20,17 +20,21 @@ def build_inventory():
     tls_data = load_json("reports/tls_scan_result.json")
     
     if not ast_data or not tls_data:
-        print("[!] Missing scan results. Run AST and TLS scans first.")
+        print("[!] Missing scan results.")
         return False
         
     ast_run_id = ast_data.get("run_id") if isinstance(ast_data, dict) else None
     tls_run_id = tls_data.get("run_id") if isinstance(tls_data, dict) else None
     
     if ast_run_id != tls_run_id:
-        print("[!] Run ID mismatch. Scans were performed at different times. Please re-run Full Assessment.")
+        print("[!] Run ID mismatch. Scans were performed at different times.")
         return False
         
-    inventory = {"code_assets": [], "network_assets": []}
+    inventory = {
+        "run_id": ast_run_id,
+        "code_assets": [],
+        "network_assets": []
+    }
     
     for finding in ast_data.get("findings", []):
         inventory["code_assets"].append({
@@ -57,7 +61,7 @@ def build_inventory():
     with open(out_path, "w") as f:
         json.dump(inventory, f, indent=4)
         
-    print(f"[+] Inventory saved to {out_path}")
+    print(f"[+] Inventory saved with Run ID: {ast_run_id}")
     return True
 
 if __name__ == "__main__":

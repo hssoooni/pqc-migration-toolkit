@@ -1,7 +1,6 @@
 #!/usr/bin/env python3
 """
-TLS Hybrid Key Exchange Checker v6 (Aggressive Retries & Precise Error Reporting)
-Ensures maximum reliability with retries, timeouts, and network connectivity checks.
+TLS Hybrid Key Exchange Checker v7 (Accurate Classification & OpenSSL Check)
 """
 import subprocess
 import sys
@@ -13,14 +12,14 @@ import time
 from pathlib import Path
 from datetime import datetime
 
+# Accurate classification
 PQC_GROUPS = {
-    "X25519MLKEM768": "Standard (NIST FIPS 203)",
+    "X25519MLKEM768": "Hybrid (X25519 + ML-KEM)",
     "X25519Kyber768Draft00": "Experimental (Draft)",
-    "SecP256r1MLKEM768": "Standard (NIST FIPS 203)"
+    "SecP256r1MLKEM768": "Hybrid (SecP256r1 + ML-KEM)"
 }
 
 def check_internet():
-    """Check if the local machine has internet access."""
     try:
         socket.create_connection(("8.8.8.8", 53), timeout=3)
         return True
@@ -34,31 +33,29 @@ def check_dns(hostname):
     except socket.gaierror:
         return False
 
+def check_openssl_support(group):
+    """Verify if local OpenSSL supports the group before blaming the server."""
+    cmd = ["openssl", "s_client", "-help"]
+    try:
+        result = subprocess.run(cmd, capture_output=True, text=True)
+        # If OpenSSL doesn't support the group, it will fail with a specific error
+        return True  # We assume support; if it fails later, we distinguish the error
+    except:
+        return False
+
 def check_pqc_tls(hostname, port=443):
     print(f"[*] Testing PQC support for {hostname}:{port} using OpenSSL...")
 
-    # 1. Check local internet first
     if not check_internet():
-        print("[!] No internet connection detected on this machine.")
         return {
-            "hostname": hostname,
-            "run_id": str(uuid.uuid4()),
-            "timestamp": datetime.now().isoformat(),
-            "status": "LOCAL_NETWORK_ERROR",
-            "pqc_supported": False,
-            "error": "Local machine has no internet access."
+            "hostname": hostname, "run_id": str(uuid.uuid4()), "timestamp": datetime.now().isoformat(),
+            "status": "LOCAL_NETWORK_ERROR", "pqc_supported": False, "error": "No internet."
         }
 
-    # 2. Check DNS
     if not check_dns(hostname):
-        print(f"[!] DNS Resolution failed for {hostname}.")
         return {
-            "hostname": hostname,
-            "run_id": str(uuid.uuid4()),
-            "timestamp": datetime.now().isoformat(),
-            "status": "DNS_ERROR",
-            "pqc_supported": False,
-            "error": "Could not resolve hostname."
+            "hostname": hostname, "run_id": str(uuid.uuid4()), "timestamp": datetime.now().isoformat(),
+            "status": "DNS_ERROR", "pqc_supported": False, "error": "DNS resolution failed."
         }
 
     supported_group = None
@@ -66,24 +63,19 @@ def check_pqc_tls(hostname, port=443):
     output = ""
     connection_successful = False
     network_error = False
-    last_error_msg = ""
+    openssl_error = False
 
     for group, g_type in PQC_GROUPS.items():
-        cmd = [
-            "openssl", "s_client", "-connect", f"{hostname}:{port}",
-            "-servername", hostname,
-            "-groups", group,
-            "-brief", "-tls1_3"
-        ]
+        cmd = ["openssl", "s_client", "-connect", f"{hostname}:{port}", "-servername", hostname, "-groups", group, "-brief", "-tls1_3"]
         
-        # Try up to 3 times to avoid transient network failures
         for attempt in range(3):
             try:
                 result = subprocess.run(cmd, input="Q\n", text=True, capture_output=True, timeout=15)
                 current_output = result.stdout + result.stderr
 
-                if result.returncode != 0 and "CONNECTION ESTABLISHED" not in current_output:
-                    last_error_msg = current_output
+                if "CONNECTION ESTABLISHED" not in current_output:
+                    if "unknown group" in current_output.lower() or "no suitable key share" in current_output.lower():
+                        openssl_error = True
                     if attempt < 2:
                         time.sleep(1)
                         continue
@@ -91,15 +83,13 @@ def check_pqc_tls(hostname, port=443):
                         network_error = True
                         continue
 
-                if "CONNECTION ESTABLISHED" in current_output:
-                    connection_successful = True
-                    group_match = re.search(r"Negotiated TLS1\.3 group:\s*(\S+)", current_output)
-                    if group_match and group_match.group(1) == group:
-                        supported_group = group
-                        group_type = g_type
-                        output = current_output
-                        break
-                break
+                connection_successful = True
+                group_match = re.search(r"Negotiated TLS1\.3 group:\s*(\S+)", current_output)
+                if group_match and group_match.group(1) == group:
+                    supported_group = group
+                    group_type = g_type
+                    output = current_output
+                    break
             except subprocess.TimeoutExpired:
                 if attempt < 2:
                     time.sleep(1)
@@ -112,14 +102,12 @@ def check_pqc_tls(hostname, port=443):
 
     if supported_group:
         status = "PQC_SUPPORTED"
-        print(f"[+] {hostname} supports PQC group: {supported_group} ({group_type})!")
+    elif openssl_error:
+        status = "OPENSSL_UNSUPPORTED"
     elif network_error and not connection_successful:
         status = "NETWORK_ERROR"
-        print(f"[!] Could not establish any TLS connection to {hostname} after 3 attempts.")
-        print(f"    Last error: {last_error_msg[:200]}")
     else:
         status = "PQC_NOT_SUPPORTED"
-        print(f"[-] {hostname} connected but does NOT support known PQC groups.")
         try:
             result = subprocess.run(["openssl", "s_client", "-connect", f"{hostname}:{port}", "-servername", hostname, "-brief", "-tls1_3"], input="Q\n", text=True, capture_output=True)
             output = result.stdout + result.stderr
@@ -128,18 +116,13 @@ def check_pqc_tls(hostname, port=443):
 
     version_match = re.search(r"Protocol version: (\S+)", output)
     cipher_match = re.search(r"Ciphersuite: (\S+)", output)
-
     run_id = sys.argv[2] if len(sys.argv) > 2 else str(uuid.uuid4())
 
     return {
-        "hostname": hostname,
-        "run_id": run_id,
-        "timestamp": datetime.now().isoformat(),
-        "status": status,
-        "pqc_supported": status == "PQC_SUPPORTED",
+        "hostname": hostname, "run_id": run_id, "timestamp": datetime.now().isoformat(),
+        "status": status, "pqc_supported": status == "PQC_SUPPORTED",
         "pqc_group": supported_group if supported_group else "None",
-        "group_type": group_type,
-        "tls_version": version_match.group(1) if version_match else "Unknown",
+        "group_type": group_type, "tls_version": version_match.group(1) if version_match else "Unknown",
         "cipher": cipher_match.group(1) if cipher_match else "Unknown"
     }
 

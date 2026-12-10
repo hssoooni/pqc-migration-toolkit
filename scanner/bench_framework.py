@@ -1,7 +1,6 @@
 #!/usr/bin/env python3
 """
-PQC Benchmark Framework v2 (with Warm-up and Validation)
-Runs cryptographic operations multiple times, validates correctness, and records environment specs.
+PQC Benchmark Framework v3 (with Accurate P95)
 """
 import time
 import statistics
@@ -23,9 +22,7 @@ def get_environment_info():
     }
 
 def measure(operation, iterations=ITERATIONS):
-    """Runs an operation multiple times with warm-up and returns statistics."""
-    # Warm-up (1 run without measuring)
-    operation()
+    operation()  # Warm-up
     
     times = []
     for _ in range(iterations):
@@ -34,10 +31,14 @@ def measure(operation, iterations=ITERATIONS):
         end = time.perf_counter()
         times.append((end - start) * 1000)
 
+    # Accurate P95 using statistics.quantiles
+    q = statistics.quantiles(times, n=100)
+    p95 = q[94]  # 95th percentile (index 94 for n=100)
+
     return {
         "mean_ms": round(statistics.mean(times), 4),
         "median_ms": round(statistics.median(times), 4),
-        "p95_ms": round(sorted(times)[int(iterations * 0.95)], 4),
+        "p95_ms": round(p95, 4),
         "stddev_ms": round(statistics.stdev(times), 4),
         "raw_result": result
     }
@@ -54,13 +55,11 @@ def benchmark_mlkem_768():
 
     decap_stats = measure(lambda: private_key.decapsulate(ciphertext))
     
-    # Validation: Ensure decapsulation recovers the same secret
     recovered_secret = private_key.decapsulate(ciphertext)
     if recovered_secret != shared_secret:
-        print("[!] ERROR: Shared secret mismatch after decapsulation!")
+        print("[!] ERROR: Shared secret mismatch!")
         sys.exit(1)
-    else:
-        print("[+] Validation: Shared secret recovered successfully.")
+    print("[+] Validation: Shared secret recovered successfully.")
 
     return {
         "algorithm": "ML-KEM-768",
@@ -85,7 +84,6 @@ def benchmark_mldsa_65():
 
     verify_stats = measure(lambda: public_key.verify(signature, message))
     
-    # Validation: Ensure verification passes
     try:
         public_key.verify(signature, message)
         print("[+] Validation: Signature verified successfully.")
