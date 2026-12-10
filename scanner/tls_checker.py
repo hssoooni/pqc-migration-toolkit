@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-TLS Hybrid Key Exchange Checker v10 (True Local OpenSSL Support Check)
+TLS Hybrid Key Exchange Checker v11 (Enhanced Classification)
 """
 import subprocess
 import sys
@@ -38,19 +38,16 @@ def check_dns(hostname):
         return False
 
 def check_openssl_support(group):
-    """True local check: try to generate a key or start an s_client to localhost (which will fail)."""
-    # The only way to test local support is to try to use the group in an s_client command
-    # against a dummy host. If OpenSSL doesn't support it, it will fail immediately.
+    """Check local OpenSSL support by trying to use the group against localhost."""
     cmd = ["openssl", "s_client", "-connect", "localhost:1", "-groups", group, "-brief"]
     try:
         result = subprocess.run(cmd, input="Q\n", text=True, capture_output=True, timeout=5)
         output = (result.stdout + result.stderr).lower()
-        # If OpenSSL says "unknown group", it doesn't support it
         if "unknown group" in output or "no suitable key share" in output:
             return False
         return True
     except Exception:
-        return False
+        return None  # Unknown capability
 
 def check_pqc_tls(hostname, port=443, run_id=None):
     print(f"[*] Testing PQC support for {hostname}:{port} using OpenSSL...")
@@ -61,7 +58,7 @@ def check_pqc_tls(hostname, port=443, run_id=None):
     if not check_internet():
         return {
             "hostname": hostname, "run_id": run_id, "timestamp": datetime.now().isoformat(),
-            "status": "LOCAL_NETWORK_ERROR", "pqc_supported": False, "error": "No internet."
+            "status": "NETWORK_ERROR", "pqc_supported": False, "error": "No internet."
         }
 
     if not check_dns(hostname):
@@ -74,12 +71,18 @@ def check_pqc_tls(hostname, port=443, run_id=None):
     group_type = "None"
     output = ""
     connection_successful = False
-    network_error = False
-    openssl_error = False
+    tls_connection_error = False
+    tls_handshake_failed = False
+    openssl_unsupported = False
+    openssl_unknown = False
 
     for group, g_type in PQC_GROUPS.items():
-        if not check_openssl_support(group):
-            openssl_error = True
+        support_status = check_openssl_support(group)
+        if support_status is False:
+            openssl_unsupported = True
+            continue
+        elif support_status is None:
+            openssl_unknown = True
             continue
 
         cmd = ["openssl", "s_client", "-connect", f"{hostname}:{port}", "-servername", hostname, "-groups", group, "-brief", "-tls1_3"]
@@ -89,12 +92,21 @@ def check_pqc_tls(hostname, port=443, run_id=None):
                 result = subprocess.run(cmd, input="Q\n", text=True, capture_output=True, timeout=15)
                 current_output = result.stdout + result.stderr
 
+                # Check for TCP/TLS connection errors
+                if "connect:errno" in current_output.lower() or "connection refused" in current_output.lower():
+                    tls_connection_error = True
+                    continue
+                
+                if "handshake failure" in current_output.lower() or "no suitable key share" in current_output.lower():
+                    tls_handshake_failed = True
+                    continue
+
                 if "CONNECTION ESTABLISHED" not in current_output:
                     if attempt < 2:
                         time.sleep(1)
                         continue
                     else:
-                        network_error = True
+                        tls_handshake_failed = True
                         continue
 
                 connection_successful = True
@@ -109,19 +121,25 @@ def check_pqc_tls(hostname, port=443, run_id=None):
                     time.sleep(1)
                     continue
                 else:
-                    network_error = True
+                    tls_connection_error = True
                     continue
         if supported_group:
             break
 
+    # Determine the final status
     if supported_group:
         status = "PQC_SUPPORTED"
-    elif openssl_error:
+    elif openssl_unsupported:
         status = "OPENSSL_UNSUPPORTED"
-    elif network_error and not connection_successful:
-        status = "NETWORK_ERROR"
+    elif openssl_unknown:
+        status = "OPENSSL_CAPABILITY_UNKNOWN"
+    elif tls_connection_error:
+        status = "TLS_CONNECTION_ERROR"
+    elif tls_handshake_failed:
+        status = "TLS_HANDSHAKE_FAILED"
     else:
-        status = "PQC_NOT_SUPPORTED"
+        status = "PQC_NOT_NEGOTIATED"
+        # Fallback to get generic TLS info
         try:
             result = subprocess.run(["openssl", "s_client", "-connect", f"{hostname}:{port}", "-servername", hostname, "-brief", "-tls1_3"], input="Q\n", text=True, capture_output=True)
             output = result.stdout + result.stderr

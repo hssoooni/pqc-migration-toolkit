@@ -1,5 +1,5 @@
 {
-    "run_id": "v1.0-final",
+    "run_id": "v2-final",
     "findings": [
         {
             "file": "samples/sample_app.py",

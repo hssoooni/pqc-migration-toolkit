@@ -25,18 +25,31 @@ if option == "TLS PQC Checker":
             try:
                 res = subprocess.run([sys.executable, "scanner/tls_checker.py", domain], capture_output=True, text=True, timeout=20)
                 if res.returncode != 0:
-                    st.error("Scan failed.")
+                    st.error("Scan failed. Check the code or network.")
                     st.text(res.stderr)
                 else:
                     json_path = "reports/tls_scan_result.json"
                     if os.path.exists(json_path):
                         with open(json_path, "r") as f:
                             data = json.load(f)
+                        
+                        status = data.get("status")
                         if data.get("pqc_supported"):
                             st.success(f"✅ {domain} supports Post-Quantum Hybrid Key Exchange!")
-                            st.info(f"Negotiated Group: {data.get('pqc_group')}")
+                            st.info(f"Negotiated Group: {data.get('pqc_group')} ({data.get('group_type')})")
+                        elif status == "DNS_ERROR":
+                            st.error(f"❌ DNS Resolution failed for {domain}. Please check the domain name.")
+                        elif status in ["NETWORK_ERROR", "TLS_CONNECTION_ERROR"]:
+                            st.warning(f"⚠️ Could not connect to {domain}. Check your network or firewall.")
+                        elif status == "OPENSSL_UNSUPPORTED":
+                            st.error("❌ Your local OpenSSL version does not support these PQC groups. Please update OpenSSL.")
+                        elif status == "OPENSSL_CAPABILITY_UNKNOWN":
+                            st.warning("⚠️ Could not determine local OpenSSL capabilities for PQC groups.")
+                        elif status == "TLS_HANDSHAKE_FAILED":
+                            st.warning(f"⚠️ TLS handshake failed with {domain}. The server might not support these PQC groups or TLS 1.3.")
                         else:
-                            st.warning(f"⚠️ {domain} does not support known PQC groups (Status: {data.get('status')}).")
+                            st.warning(f"⚠️ {domain} does not negotiate PQC groups (Status: {status}).")
+                        
                         st.json(data)
             except Exception as e:
                 st.error(f"Error running scan: {e}")
@@ -79,7 +92,7 @@ elif option == "PQC Benchmark":
             try:
                 res = subprocess.run([sys.executable, "scanner/bench_framework.py"], capture_output=True, text=True)
                 if res.returncode != 0:
-                    st.error("Benchmark failed.")
+                    st.error("Benchmark failed. Check if 'cryptography' library supports PQC.")
                     st.text(res.stderr)
                 else:
                     json_path = "reports/bench_framework_result.json"
