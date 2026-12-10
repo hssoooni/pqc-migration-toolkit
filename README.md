@@ -55,6 +55,7 @@ ML-KEM-768	49.82	0.10	0.09	1184	1088
 ML-DSA-65	0.38	0.53	0.12	1952	3309
 Limitations
 This project covers ML-KEM (FIPS 203) and ML-DSA (FIPS 204). It does not include SLH-DSA (FIPS 205) or official FIPS 140-3 module validation. TLS checks verify the key exchange group, not the quantum-resistance of the server's digital certificate. Benchmark results are environment-dependent and should not be used as absolute comparisons.
+This is a v1.0 Release Candidate. It includes AST key-tracing, strict Run ID validation, accurate P95 calculation, and precise TLS hybrid classification.
 
 License
 MIT License
