@@ -1,17 +1,16 @@
-
 # Post-Quantum Cryptography Migration Toolkit
 
 An extensible prototype for cryptographic asset discovery, PQC readiness assessment, and migration planning.
 
 ## Features
 
-1. **Context-Aware AST Code Scanner**: Uses Python's AST to detect cryptographic usage, resolve aliases, trace variable origins, and differentiate between encryption (ML-KEM) and signatures (ML-DSA).
-2. **Strict TLS Hybrid Checker**: Connects to domains, handles DNS errors/timeouts, and verifies Post-Quantum Hybrid Key Exchange (X25519MLKEM768) while distinguishing between standard and experimental groups.
-3. **Statistical Benchmark Framework**: Measures performance (Mean, Median, P95, StdDev) over 100 iterations for ML-KEM and ML-DSA.
-4. **Cryptographic Asset Inventory**: Aggregates findings from code and network scans into a unified inventory.
-5. **PQC Risk Assessment Engine**: Automatically calculates risk levels (CRITICAL, HIGH, MEDIUM) based on algorithm usage and network readiness.
-6. **Interactive Web UI**: A Streamlit dashboard featuring separate tables for code/network assets and a colorful Plotly risk chart.
-7. **Automated Unit Tests**: Includes 5 `pytest` tests ensuring scanner accuracy and reliability.
+1. **Context-Aware AST Code Scanner**: Uses Python's AST to detect cryptographic usage, resolve aliases, trace variable origins, differentiate between encryption (ML-KEM) and signatures (ML-DSA), and flag ambiguous key generation for manual review.
+2. **Strict TLS Hybrid Checker**: Connects to domains with aggressive retries, handles DNS/local network errors, uses SNI explicitly, and verifies Post-Quantum Hybrid Key Exchange (X25519MLKEM768) while distinguishing between standard (NIST FIPS 203) and experimental groups.
+3. **Statistical Benchmark Framework**: Measures performance (Mean, Median, P95, StdDev) over 100 iterations, includes warm-up runs, validates shared secret recovery and signature verification, and records environment specifications.
+4. **Cryptographic Asset Inventory**: Aggregates findings from code and network scans into a unified inventory with a shared `run_id` to prevent mixing results from different assessment runs.
+5. **PQC Risk Assessment Engine**: Automatically calculates risk levels (CRITICAL, HIGH, MEDIUM, UNKNOWN) based on algorithm usage, network readiness, and scan status (e.g., network errors result in UNKNOWN, not false HIGH).
+6. **Interactive Web UI**: A Streamlit dashboard featuring separate tables for code/network assets, environment info, and a colorful Plotly risk chart.
+7. **Automated Unit Tests**: Includes 5 `pytest` tests ensuring scanner accuracy, alias resolution, and sign/encrypt differentiation.
 
 ## Prerequisites
 
@@ -25,7 +24,7 @@ An extensible prototype for cryptographic asset discovery, PQC readiness assessm
 
 pip install -r requirements.txt
 2. Interactive Web UI (Recommended)
-
+bash
 streamlit run scanner/app.py
 Then open http://localhost:8501 in your browser.
 
@@ -55,7 +54,7 @@ Algorithm	KeyGen (ms)	Encap/Sign (ms)	Decap/Verify (ms)	Public Key (B)	Output Si
 ML-KEM-768	49.82	0.10	0.09	1184	1088
 ML-DSA-65	0.38	0.53	0.12	1952	3309
 Limitations
-This project covers ML-KEM (FIPS 203) and ML-DSA (FIPS 204). It does not include SLH-DSA (FIPS 205) or official FIPS 140-3 module validation. TLS checks verify the key exchange group, not the quantum-resistance of the server's digital certificate.
+This project covers ML-KEM (FIPS 203) and ML-DSA (FIPS 204). It does not include SLH-DSA (FIPS 205) or official FIPS 140-3 module validation. TLS checks verify the key exchange group, not the quantum-resistance of the server's digital certificate. Benchmark results are environment-dependent and should not be used as absolute comparisons.
 
 License
 MIT License
